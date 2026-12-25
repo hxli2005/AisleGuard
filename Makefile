@@ -1,5 +1,6 @@
 PYTHON := $(shell command -v python3.12 || command -v python3.11 || command -v python3)
 PY = .venv/bin/python
+PORT ?= 8765
 .PHONY: setup test gold preflight demo
 setup: $(PY)
 $(PY):
@@ -11,7 +12,7 @@ gold: $(PY)
 preflight: $(PY)
 	$(PY) -m aisle.budget
 demo: $(PY)
-	$(PY) -m aisle.server
+	$(PY) -m aisle.server --port $(PORT)
 .PHONY: autopilot resume stop status preview cost
 autopilot resume stop status preview cost: $(PY)
 	$(PY) -m aisle.autopilot $@
@@ -45,3 +46,8 @@ help:
 	@echo 'Optional public downloads • upstream (curl, uv), browser (npm, Chrome)'
 	@echo 'Pinned public evaluations • sprp diva faraday'
 	@echo 'Subscription • preflight (read only), autopilot resume stop'
+
+.PHONY: verify-archive ci
+verify-archive: $(PY)
+	$(PY) scripts/verify_archive.py
+ci: verify

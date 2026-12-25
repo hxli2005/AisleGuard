@@ -8,7 +8,7 @@
 make demo
 ```
 
-在仓库根目录运行，需 Python 3.11 或 3.12 和 make。首次自动创建局部环境，无需下载包或登录。浏览器打开终端打印的地址。没有 make 时，使用 `python3.12 -m aisle.server`。只监听回环地址，按 Ctrl+C 结束。
+在仓库根目录运行，需 Python 3.11 或 3.12 和 make。首次自动创建局部环境，无需下载包或登录。浏览器打开终端打印的地址。没有 make 时，使用 `python3.12 -m aisle.server`。只监听回环地址，按 Ctrl+C 结束。端口占用时用 `make demo PORT=8766`。
 
 **用一分钟看懂停止决策。** 保留默认世界 XY=10，点三次「单步」。先确认库存，再发现工位不可用，刚好留出 8 分钟走人工。把时限从 10 拖到 9，第一步变成直接走人工。此时选 B3 再走两步，看看错误地冻结调查时钟会丢掉什么。改变设置会新建运行，原分支可在「运行设置」找回。
 
@@ -66,6 +66,7 @@ flowchart LR
 | `make verify` | 测试、冻结校验、逐世界重放、9,216 条分支复算、公开结果与文档链接检查 |
 | `make bench-offline` | 依据清单补齐缺失的规则评测单元，已有完整记录只校验重放 |
 | `make report`、`make replay` | 从记录重建 [报告](reports/latest.md) 与三幅图，重放一次真实策略失败及修复 |
+| `make verify-archive` | 对本地 Git HEAD 建立临时干净副本，验证离线启动与报告哈希，保存[完整验收记录](reports/acceptance.txt) |
 | `make browser` | Chrome 实测三种布局，需 Node 与首次 npm 联网。结果见 [browser.json](reports/browser.json) |
 | `make upstream` 后 `make sprp faraday diva` | 可选。安装局部 NumPy 并核验锁定上游，再用原评分器运行，需网络、uv、curl |
 | `make status`、`make cost`、`make preview` | 无推理检查账本及候选顺序 |

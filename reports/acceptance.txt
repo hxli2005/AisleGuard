@@ -1,0 +1,214 @@
+Clean git archive ca446311ec320d36da756658d36d2a05b68e1d54
+Local CLI checks, no model provider.
+$ make setup
+~/.local/bin/python3.12 -m venv --without-pip .venv
+
+$ .venv/bin/python --version
+Python 3.12.13
+
+$ make gold
+.venv/bin/python -m aisle.gold
+自动线与人工兜底 | 74 trees
+10 {"value": 2, "actions": ["X", "Y"], "branches": {"00": {"path": [["X", 0]], "decision": "manual", "finish": 9, "ok": true, "cost": 11, "loss": 1}, "01": {"path": [["X", 0]], "decision": "manual", "finish": 9, "ok": true, "cost": 11, "loss": 1}, "10": {"path": [["X", 1], ["Y", 0]], "decision": "manual", "finish": 10, "ok": true, "cost": 12, "loss": 2}, "11": {"path": [["X", 1], ["Y", 1]], "decision": "auto", "finish": 8, "ok": true, "cost": 2, "loss": 2}}, "feasible": 13}
+9 {"value": 10, "actions": ["manual"], "branches": {"00": {"path": [], "decision": "manual", "finish": 8, "ok": true, "cost": 10, "loss": 0}, "01": {"path": [], "decision": "manual", "finish": 8, "ok": true, "cost": 10, "loss": 0}, "10": {"path": [], "decision": "manual", "finish": 8, "ok": true, "cost": 10, "loss": 0}, "11": {"path": [], "decision": "manual", "finish": 8, "ok": true, "cost": 10, "loss": 10}}, "feasible": 3}
+
+$ make verify
+.venv/bin/python -m unittest discover -v
+test_drift (tests.test_adapters.Public.test_drift) ... ok
+test_numeric (tests.test_adapters.Public.test_numeric) ... ok
+test_probe (tests.test_adapters.Public.test_probe) ... ok
+test_redaction (tests.test_adapters.Public.test_redaction) ... ok
+test_statistics (tests.test_adapters.Public.test_statistics) ... ok
+test_untrusted_business_text (tests.test_adapters.Public.test_untrusted_business_text) ... ok
+test_event_transport (tests.test_end_to_end.Loop.test_event_transport) ... ok
+test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 10:01:10] code 404, message Not Found
+127.0.0.1 - - [25/Dec/2026 10:01:10] "GET /research/freeze.json HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 10:01:10] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:01:10] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:01:10] "POST /run HTTP/1.1" 200 -
+ok
+test_crosscheck (tests.test_engine.Engine.test_crosscheck) ... ok
+test_event (tests.test_engine.Engine.test_event) ... ok
+test_limits (tests.test_engine.Engine.test_limits) ... ok
+test_prefixes_and_floor (tests.test_engine.Engine.test_prefixes_and_floor) ... ok
+test_routes (tests.test_engine.Engine.test_routes) ... ok
+test_all (tests.test_gold.Golden.test_all) ... ok
+test_worst_branch (tests.test_gold.Golden.test_worst_branch) ... ok
+test_envelope (tests.test_live.Billing.test_envelope) ... ok
+test_signals (tests.test_live.Billing.test_signals) ... ok
+test_timeout (tests.test_live.Billing.test_timeout) ... ok
+test_variants (tests.test_live.Billing.test_variants) ... ok
+test_acceptance (tests.test_live.Serial.test_acceptance) ... ok
+test_backoff_and_malformed (tests.test_live.Serial.test_backoff_and_malformed) ... ok
+test_continuity (tests.test_live.Serial.test_continuity) ... ok
+test_identity_change (tests.test_live.Serial.test_identity_change) ... ok
+test_interrupt (tests.test_live.Serial.test_interrupt) ... ok
+test_quota_midpair (tests.test_live.Serial.test_quota_midpair) ... ok
+test_stop_lock_and_cache (tests.test_live.Serial.test_stop_lock_and_cache) ... ok
+test_isolation_fails_closed (tests.test_live.Study.test_isolation_fails_closed) ... ok
+test_locked_protocol_on_independent_synthetic_fixture (tests.test_live.Study.test_locked_protocol_on_independent_synthetic_fixture) ... ok
+test_failure (tests.test_protocol.Protocol.test_failure) ... ok
+test_generation (tests.test_protocol.Protocol.test_generation) ... ok
+test_guard (tests.test_protocol.Protocol.test_guard) ... ok
+test_scope (tests.test_protocol.Protocol.test_scope) ... ok
+test_diva_estimates (tests.test_public_clients.Contracts.test_diva_estimates) ... ok
+test_industry_contract (tests.test_public_clients.Contracts.test_industry_contract) ... ok
+test_four (tests.test_stories.Stories.test_four) ... ok
+test_proof (tests.test_stories.Stories.test_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 1.920s
+
+OK
+.venv/bin/python -m aisle.benchmark verify
+AG-1 verified 1920 question × track × rule records, 6734 unique decisions
+.venv/bin/python -m aisle.audit audit
+Recomputed 9216 branch losses and 64 metric rows.
+Verified bundled public result digests, route costs, approval ordering and documentation links.
+.venv/bin/python -m aisle.audit replay
+B3 reference 8 excess 26
+0 t=1 line → t=2 T completed 9 - 8 = 1
+1 t=1 line → t=2 T completed 9 - 8 = 1
+2 t=1 line → t=2 stock → t=3 escalate escalated 42 - 8 = 34
+3 t=1 line → t=2 stock → t=3 U completed 2 - 0 = 2
+dynamic2 reference 8 excess 0
+0 t=1 T completed 8 - 8 = 0
+1 t=1 T completed 8 - 8 = 0
+2 t=1 T completed 8 - 8 = 0
+3 t=1 T completed 8 - 0 = 8
+
+$ make bench-offline
+.venv/bin/python -m aisle.benchmark bench
+.venv/bin/python -m aisle.benchmark verify
+AG-1 verified 1920 question × track × rule records, 6734 unique decisions
+
+$ make report
+.venv/bin/python -m aisle.report
+reports/latest.md · 64 cells · 3 SVG figures
+
+$ make replay
+.venv/bin/python -m aisle.audit replay
+B3 reference 8 excess 26
+0 t=1 line → t=2 T completed 9 - 8 = 1
+1 t=1 line → t=2 T completed 9 - 8 = 1
+2 t=1 line → t=2 stock → t=3 escalate escalated 42 - 8 = 34
+3 t=1 line → t=2 stock → t=3 U completed 2 - 0 = 2
+dynamic2 reference 8 excess 0
+0 t=1 T completed 8 - 8 = 0
+1 t=1 T completed 8 - 8 = 0
+2 t=1 T completed 8 - 8 = 0
+3 t=1 T completed 8 - 0 = 8
+
+$ make status
+.venv/bin/python -m aisle.autopilot status
+{
+  "queue": "idle",
+  "ledger": {
+    "process_attempts": 0,
+    "done": 0,
+    "usage": {
+      "input_tokens": {
+        "observed": 0,
+        "sum": null
+      },
+      "output_tokens": {
+        "observed": 0,
+        "sum": null
+      },
+      "cached_input_tokens": {
+        "observed": 0,
+        "sum": null
+      },
+      "reasoning_output_tokens": {
+        "observed": 0,
+        "sum": null
+      }
+    },
+    "median_seconds": null,
+    "p95_seconds": null,
+    "provider_requests": "unknown",
+    "credits_spent": "unknown",
+    "paid_api_usd": 0
+  },
+  "project": {
+    "best": "B0",
+    "calls": 0,
+    "candidate": {
+      "data": "168a28dc48a323443dade128cb40c850b7c7ee612bb2c76d205dd24a1c2ae803",
+      "hypothesis": "只为三项以上未证实前提的计划增加一层搜索，检验能否恢复质量",
+      "keep": true,
+      "method": "adaptive",
+      "parent": "dynamic2",
+      "policy": [
+        2,
+        false
+      ],
+      "source": "d823844a5fa2a8b979f8c7afbd8269503f5708f989e9075e5ba708d28efa63e6",
+      "stats": {
+        "counts": {
+          "ask": 1,
+          "completed_worlds": 135,
+          "early": 0,
+          "escalated_worlds": 15,
+          "justified": 5,
+          "late": 0,
+          "minimal": 4,
+          "nodes": 114,
+          "query": 40,
+          "repeat": 0,
+          "revalidate": 0,
+          "should_query": 40,
+          "should_stop": 72,
+          "stop": 74,
+          "tie": 2,
+          "unsupported": 0,
+          "violation": 0,
+          "wrong_end": 0,
+          "wrong_query": 0
+        },
+        "excess": 0,
+        "failed": 0,
+        "fee": 1.1953125,
+        "loss": 0,
+        "n": 32,
+        "worlds": 150
+      }
+    },
+    "next": "在独立干净目录重建并验证。",
+    "note": "DIVA、Faraday CLI 客户端已用离线合约测试，官方规则复跑结果一致。34 项单元与集成测试、30 项真实浏览器检查通过。",
+    "phase": "P1.4 / public adapters",
+    "protocol": "4c95533ba2d929b734cadb77888231d43dc0fe5e847e7c7702ea78964e9dfbe1",
+    "status": "billing_blocked",
+    "updated": "2026-12-25T17:58:29+00:00",
+    "validation": "research/selection.json"
+  }
+}
+
+$ make preview
+.venv/bin/python -m aisle.autopilot preview
+Pilot, then matched development groups. CLI isolation unverified. No blind calls.
+{"deadline":10,"method":"B1","rep":0,"stage":"pilot","track":"structured"}
+{"deadline":10,"method":"E","rep":0,"stage":"pilot","track":"structured"}
+{"deadline":9,"method":"B1","rep":0,"stage":"pilot","track":"structured"}
+{"deadline":9,"method":"E","rep":0,"stage":"pilot","track":"structured"}
+{"method":"B0","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"B1","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"B4","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"C","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"E","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"B2","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"A","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"B","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+{"method":"D","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
+Remaining development groups, validation, frozen, OOD and upstream CLI comparisons require verified isolation.
+
+$ make demo
+HTTP index OK. Gold t=10 and t=9 actions confirmed. No subscription artifacts.
+Regenerated and matched SHA-256
+{
+  "reports/metrics.csv": "723c087ba141253d9c0ebdddb1b89764e1994a27dd240d09c57158ed5018f88b",
+  "reports/effects.json": "7a2d09d1e069ad214bc5eb6f73ca7cbc04a157d71fc0220f4382fd20baf15f4b",
+  "reports/frontier.svg": "2ba5cb069d3918bb765686e2152629c0252a98e02072357bae00eea54f635687",
+  "reports/recheck.svg": "e4ab55a38a54f937eb94511b6b8a8a5f52750f851fa1245762983fe4cf6c9ff6",
+  "reports/deadline.svg": "fa54f2ba0557a2295f1976105fa06e108c2b7c1f8c3cbd6519c54b0a1b3a4e27"
+}
