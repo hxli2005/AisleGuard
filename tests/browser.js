@@ -160,6 +160,21 @@ async (page) => {
     (await text("#decision")).includes("已拒绝"),
     "unsupported commit refused",
   );
+  await page.goto(new URL("/replay.html",page.url()).href);
+  const replayRequests=requests;
+  check(await fits(),"mobile standalone");
+  await page.setViewportSize({width:1280,height:900});
+  await page.click("#next");
+  await page.click("#next");
+  await page.click("#next");
+  check((await text("#cards")).includes("存在不可行分支"),"counterexample");
+  await page.screenshot({path:"output/playwright/replay.png",fullPage:true,scale:"css"});
+  await page.selectOption("#world","11");
+  await page.click("#next");
+  await page.click("#next");
+  await page.click("#next");
+  check((await text("#cards")).includes("已完成 · 自动线"),"both true branch");
+  check(requests===replayRequests,"standalone replay has no backend calls");
   check(
     !errors.length,
     errors.length ? JSON.stringify(errors) : "clean console and network",

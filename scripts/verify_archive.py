@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(dir=home / ".cache") as scratch:
             tar.extractall(root, filter="data")
     assert not (root / ".venv").exists() and not (root / ".cache").exists()
     files = [
+        "reports/replay.html",
         "reports/metrics.csv",
         "reports/effects.json",
         "reports/frontier.svg",

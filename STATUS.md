@@ -1,10 +1,10 @@
-# AisleGuard · P1.4 / clean archive
+# AisleGuard · Offline accepted / CLI billing_blocked
 
-已通过无缓存项目副本、36 项快速和集成测试及 30 项实机浏览器检查。按动作独立复算 9,216 条分支损失。零真实模型调用。
+36 项自动化测试和 34 项真实浏览器检查通过。可先打开 [三策略回放](reports/replay.html)。冻结集 48 题，静态两步、动态两步、完整规则的平均额外后悔分别为 0.958、0.250、0。额外扣费保障未核实，没有启动受测 Codex。
 
-后续工作为核对最终封存版本和费用边界。
+后续工作为在费用边界核实后执行受监测试跑。正式盲测另需可信工具隔离。
 
-- 最近更新 2026-12-25T18:02:24+00:00
+- 最近更新 2026-12-25T18:04:46+00:00
 - 运行状态 billing_blocked，项目模型请求 0，额外支出预算 0 USD
 - 演示 `make demo`，检查 `make verify`，报告 `make report`
 - 仅在账户持有人核实无任何额外抵扣渠道后主动执行 `AISLEGUARD_NO_OVERAGE_CONFIRMED=yes make resume`

@@ -2,7 +2,7 @@
 
 **基于证据的仓储运营决策智能体**　出库前多查一分钟，可能让最后一条可靠路径来不及执行。
 
-[打开本地工作台](http://127.0.0.1:8765/) · [15 分钟速读](docs/learn.md) · [实验报告](reports/latest.md) · [运行状态](STATUS.md) · [English](docs/english.md)
+[双击即看的离线回放](reports/replay.html) · [打开本地工作台](http://127.0.0.1:8765/) · [15 分钟速读](docs/learn.md) · [实验报告](reports/latest.md) · [运行状态](STATUS.md) · [English](docs/english.md)
 
 ```bash
 make demo

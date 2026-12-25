@@ -77,6 +77,9 @@ def public_summary():
 
 
 def report():
+    from .portable import build
+
+    build()
     rows, effects = compile_stats()
     subsets = {
         s: {x["method"]: x for x in rows if x["track"] == "structured" and x["split"] == s}

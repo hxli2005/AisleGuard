@@ -1,4 +1,4 @@
-Clean git archive ca446311ec320d36da756658d36d2a05b68e1d54
+Clean git archive be8e8a4a9231c76fcab87859e9cb3ca41ad65eb4
 Local CLI checks, no model provider.
 $ make setup
 ~/.local/bin/python3.12 -m venv --without-pip .venv
@@ -21,11 +21,11 @@ test_redaction (tests.test_adapters.Public.test_redaction) ... ok
 test_statistics (tests.test_adapters.Public.test_statistics) ... ok
 test_untrusted_business_text (tests.test_adapters.Public.test_untrusted_business_text) ... ok
 test_event_transport (tests.test_end_to_end.Loop.test_event_transport) ... ok
-test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 10:01:10] code 404, message Not Found
-127.0.0.1 - - [25/Dec/2026 10:01:10] "GET /research/freeze.json HTTP/1.1" 404 -
-127.0.0.1 - - [25/Dec/2026 10:01:10] "POST /run HTTP/1.1" 200 -
-127.0.0.1 - - [25/Dec/2026 10:01:10] "POST /run HTTP/1.1" 200 -
-127.0.0.1 - - [25/Dec/2026 10:01:10] "POST /run HTTP/1.1" 200 -
+test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 10:02:25] code 404, message Not Found
+127.0.0.1 - - [25/Dec/2026 10:02:25] "GET /research/freeze.json HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 10:02:25] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:02:25] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:02:25] "POST /run HTTP/1.1" 200 -
 ok
 test_crosscheck (tests.test_engine.Engine.test_crosscheck) ... ok
 test_event (tests.test_engine.Engine.test_event) ... ok
@@ -57,7 +57,7 @@ test_four (tests.test_stories.Stories.test_four) ... ok
 test_proof (tests.test_stories.Stories.test_proof) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 1.920s
+Ran 36 tests in 1.916s
 
 OK
 .venv/bin/python -m aisle.benchmark verify
@@ -174,12 +174,13 @@ $ make status
         "worlds": 150
       }
     },
-    "next": "在独立干净目录重建并验证。",
-    "note": "DIVA、Faraday CLI 客户端已用离线合约测试，官方规则复跑结果一致。34 项单元与集成测试、30 项真实浏览器检查通过。",
-    "phase": "P1.4 / public adapters",
+    "next": "核对最终封存版本和费用边界。",
+    "note": "已通过无缓存项目副本、36 项快速和集成测试及 30 项实机浏览器检查。按动作独立复算 9,216 条分支损失。零真实模型调用。",
+    "phase": "P1.4 / clean archive",
     "protocol": "4c95533ba2d929b734cadb77888231d43dc0fe5e847e7c7702ea78964e9dfbe1",
     "status": "billing_blocked",
-    "updated": "2026-12-25T17:58:29+00:00",
+    "tested_git": "ca44631",
+    "updated": "2026-12-25T18:02:24+00:00",
     "validation": "research/selection.json"
   }
 }
@@ -202,7 +203,7 @@ Pilot, then matched development groups. CLI isolation unverified. No blind calls
 {"method":"D","parent":"ab63941d5e58","rep":0,"stage":"dev","track":"natural"}
 Remaining development groups, validation, frozen, OOD and upstream CLI comparisons require verified isolation.
 
-$ make demo
+$ make demo PORT=0
 HTTP index OK. Gold t=10 and t=9 actions confirmed. No subscription artifacts.
 Regenerated and matched SHA-256
 {

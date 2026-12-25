@@ -43,6 +43,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = "/index.html" if self.path == "/" else self.path
+        if path == "/replay.html":
+            data = Path("reports/replay.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path == "/pilot":
             if self.headers.get("Host") not in (
                 f"127.0.0.1:{self.server.server_port}",

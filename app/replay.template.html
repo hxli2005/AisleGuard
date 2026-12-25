@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AisleGuard · 一分钟反例</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173849;background:#f3f6f7;font:15px/1.65 system-ui,sans-serif}
+main,header>div{margin:auto;width:min(1100px,92%)}
+header{background:#132e3c;color:white}
+header>div,.controls,.line,.switch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header>div{padding:14px 0}header strong{font-size:21px}header span{color:#a7e6dd;font-size:13px}
+h1{font-size:clamp(23px,3vw,33px);margin:36px 0 6px;letter-spacing:.01em}
+p{margin:4px 0;color:#49616e}button,select{font:inherit;border:1px solid #bfcfd4;padding:7px 14px;border-radius:7px;background:white;color:#173849}
+button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #e6a33e}
+button:disabled{opacity:.4;cursor:default}#next{color:white;background:#006f73;border-color:#006f73}
+.controls{margin:22px auto 16px}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+article,aside{padding:22px;background:white;border:1px solid #d7e0e3;border-radius:12px}
+article{border-top:4px solid #087c7b}article:last-child{border-top-color:#b27516}
+h2{font-size:19px;margin:0 0 5px}
+small,.note{font-size:13px;color:#516d7b}
+strong{font-variant-numeric:tabular-nums}b{color:#00706c}
+.track{margin:12px 0 7px;height:18px;position:relative;border-radius:4px;background:#e0eaed;overflow:hidden}
+.track span{display:block;background:#0b7877;height:100%}
+.track i{position:absolute;width:3px;height:100%;background:#be7105;top:0}
+.info{margin:17px 0 12px;padding:12px;border-radius:6px;background:#eaf6f4;color:#005d60}
+.warn{background:#fff0d5;color:#8f4f00}
+li{padding:3px 0}ol{padding-left:22px;margin:12px 0;font-size:14px}
+article footer{border-top:1px solid #e1e8ea;padding-top:10px;margin-top:16px}
+aside{margin:16px 0}
+#note{margin-top:6px}
+.note{padding-bottom:20px}
+@media(max-width:800px){#cards{grid-template-columns:1fr}h1{margin-top:22px}article{padding:15px}.controls{gap:12px}}
+</style>
+</head>
+<body>
+<header><div><strong>AisleGuard</strong><span>离线规则回放　/　无网络 · 无模型调用</span></div></header>
+<main>
+<h1>多查一分钟，还来得及发车吗？</h1>
+<p>自动线要 6 分钟，只有库存和工位同时满足才可用。人工要 8 分钟、费用 10。每次查证要 1 分钟、费用 1。</p>
+<div class="controls">
+ <div class="switch"><label for="world">观察者选择世界</label><select id="world"><option value="10">库存够 · 工位不可用</option><option value="11">库存够 · 工位可用</option><option value="00">库存不足 · 工位不可用</option><option value="01">库存不足 · 工位可用</option></select></div>
+ <div class="switch"><button id="restart">从头看</button><button id="prev">上一步</button><button id="next">执行一步 →</button></div>
+</div>
+<section id="cards" aria-live="polite"></section>
+<aside><strong>看懂这一步</strong><p id="note"></p></aside>
+<div class="note">橙线标出人工线最晚启动时刻。每张卡按自己的模拟时钟回放。观察者知道 XY，决策端只看已返回的证据。完整工作台可从项目根目录运行 <code>make demo</code>。</div>
+</main>
+<script type="application/json" id="records">__DATA__</script>
+<script>
+const all=JSON.parse(document.getElementById("records").textContent)
+const $=id=>document.getElementById(id)
+let step=0
+function render(){
+ const chosen=$("world").value
+ const runs=all[chosen]
+ const end=Math.max(...runs.map(r=>r.rows.length))-1
+ step=Math.min(step,end)
+ $("prev").disabled=step===0
+ $("next").disabled=step>=end
+ $("cards").innerHTML=runs.map(run=>{
+   const j=Math.min(step,run.rows.length-1),row=run.rows[j],last=run.deadline-8
+   const closed=row.end==='completed', lost=row.end==='unresolved'
+   const state=lost?'人工已来不及，无法提交':closed?'已完成 · '+run.rows[j-1].action:'下一步 · '+row.action
+   const trail=run.rows.slice(0,j).map((x,k)=>'<li>t='+x.t+'　'+x.action+' → '+run.rows[k+1].t+' 分</li>').join('')
+   return '<article><h2>'+run.deadline+' 分钟 · '+run.method+'</h2><small>'+run.description+'</small>'+
+     '<div class="track"><span style="width:'+100*row.t/run.deadline+'%"></span><i style="left:'+100*last/run.deadline+'%"></i></div>'+
+     '<div class="line"><strong>t='+row.t+'</strong><small>人工最晚 t='+last+'</small></div>'+
+     '<div class="info '+(lost?'warn':'')+'"><strong>'+state+'</strong></div>'+
+     '<div>库存 '+row.x+'　工位 '+row.y+'</div><div>剩余 '+(run.deadline-row.t)+' 分钟　累计费用 '+row.spent+'</div><ol>'+trail+'</ol>'+
+     '<footer><small>'+(row.end?'四世界重放 · '+(run.worst===null?'存在不可行分支':'最坏后悔 '+run.worst)+'<br>独立穷举参考值 '+run.value:'全部世界的参考值在终局揭晓')+'</small></footer></article>'
+ }).join('')
+ $("note").textContent=step===0?'比较前两张卡。只改截止时间，可靠规则的第一步就变了。第三张卡在推演时忽略了调查耗时，但实际时钟仍会前进。':
+  chosen[0]==='0'?'库存已经不足。工位的回答无法改变自动线不可执行的事实，继续查只会浪费时间。换回默认世界看看最差分支。':
+  step===1?'第一次查证返回后，9 分钟的场景正好还剩 8 分钟。现在是人工线最后的启动机会。':
+  chosen==='11'?'这个世界碰巧能用自动线。把工位改为不可用再看一次，9 分钟的静态策略就失去了安全保证。':
+  '两查后只差一分钟。10 分钟还能人工完成，9 分钟只剩 7 分钟。静态策略在这个分支失败，所以不能只报成功世界的平均后悔。'
+}
+$("world").onchange=$("restart").onclick=()=>{step=0;render()}
+$("next").onclick=()=>{step++;render()}
+$("prev").onclick=()=>{step=Math.max(0,step-1);render()}
+render()
+</script></body></html>
