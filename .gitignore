@@ -1,0 +1,12 @@
+.cache/
+.venv*/
+__pycache__/
+*.pyc
+.DS_Store
+.env*
+!.env.example
+node_modules/
+runs/live/
+runs/sessions/
+runs/STOP
+*.log
