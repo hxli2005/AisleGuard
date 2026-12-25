@@ -5,7 +5,7 @@ from .planning import choose
 from .tools import request
 
 RULES={'fallback':(0,False),'greedy':(1,False),'static1':(1,True),'B3':(2,True),
-       'dynamic2':(2,False),'B0':(None,False),'all':(None,False)}
+       'adaptive':(2,False),'dynamic2':(2,False),'B0':(None,False),'all':(None,False)}
 
 def explain(c,s,a):
     if a in c['fields']:
@@ -31,6 +31,11 @@ def rule(raw,method='B0'):
         view=interpret(view)
     c,s=view['contract'],view['state']
     depth,static=RULES[method]
+    if method=='adaptive':
+        # Spend deeper search only when one affordable option has more open predicates.
+        open_width=max((sum(k not in latest(s) for k in p['needs']) for p in c['plans'].values()
+                        if p['duration']+s['t']<=c['deadline']),default=0)
+        depth=max(depth,min(open_width,s['steps']-1))
     a=None
     if method=='all' and queries(c,s):
         a=sorted(queries(c,s))[0]
