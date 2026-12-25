@@ -61,10 +61,17 @@ def checkpoint(phase, note, following, **extra):
 - [实验报告](reports/latest.md) · [版本记录](research/decisions.jsonl) · [账本](runs/manifest.json)
 """
     atomic("STATUS.md", status)
-    if Path("reports/analysis.md").exists():
-        atomic("reports/latest.md", Path("reports/analysis.md").read_text() + "\n\n" + note + "\n")
+    report = Path("reports/latest.md")
+    if report.exists() and report.read_text().startswith("# Knowing"):
+        atomic(
+            report,
+            report.read_text().split("<!-- progress -->")[0].rstrip()
+            + "\n\n<!-- progress -->\n"
+            + note
+            + "\n",
+        )
     else:
-        atomic("reports/latest.md", status)
+        atomic(report, status)
 
 
 def fingerprint(files):
