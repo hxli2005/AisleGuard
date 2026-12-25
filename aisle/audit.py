@@ -76,7 +76,69 @@ def sprp():
     print("Single block SPRP-SS benchmark distances:", [x["distance"] for x in data])
 
 
+def rescore():
+    """Rebuild local losses from saved actions, not from the aggregate table."""
+    from .benchmark import read, TRACKS, SPLITS, RULES
+    from .reference import Reference
+    from .domain import charge
+    from statistics import mean
+    from collections import Counter
+    import gzip
+
+    count = 0
+    with open("reports/metrics.csv") as f:
+        table = {(r["split"], r["track"], r["method"]): r for r in csv.DictReader(f)}
+    for split in SPLITS:
+        tasks = generate(split)
+        refs = {t["id"]: Reference(t["contract"]) for t in tasks}
+        for track in TRACKS:
+            for m in RULES:
+                rows = read(split, track, m)
+                for r, t in zip(rows, tasks):
+                    ref = refs[r["id"]]
+                    root = ref.root()
+                    assert (r["value"], r["allowed"]) == (root["value"], root["actions"])
+                    losses = []
+                    c = t["contract"]
+                    for i, path in enumerate(r["paths"]):
+                        actions = [r["history"][k]["proposal"]["target"] for k in path["steps"]]
+                        fees = sum(charge(c, a) for a in actions)
+                        final = actions[-1]
+                        terminal = (
+                            c["escalation"] if final == "escalate" else c["plans"][final]["cost"]
+                        )
+                        loss = fees + terminal - ref.base[i]
+                        assert (path["fee"], path["base"], path["loss"]) == (
+                            fees,
+                            ref.base[i],
+                            loss,
+                        )
+                        losses.append(loss)
+                    assert r["regret"] == max(losses)
+                    assert r["excess"] == r["penalized"] == max(losses) - root["value"]
+                    assert len(r["history"]) == r["counts"]["nodes"]
+                    count += len(losses)
+                saved = table[(split, track, m)]
+                assert len(rows) == int(saved["n"])
+                assert mean(r["excess"] for r in rows) == float(saved["excess"])
+                assert mean(r["fee"] for r in rows) == float(saved["fee"])
+                totals = Counter(p["terminal"] for r in rows for p in r["paths"])
+                assert totals["completed"] == int(saved["completed_worlds"])
+                assert totals["escalated"] == int(saved["escalated_worlds"])
+    print(f"Recomputed {count} branch losses and 64 metric rows.")
+    for file in Path("runs").rglob("*.json*"):
+        if "live" in file.parts or not file.is_file():
+            continue
+        raw = gzip.decompress(file.read_bytes()) if file.suffix == ".gz" else file.read_bytes()
+        if re.search(
+            rb"(?i)bearer [a-z0-9._-]{12,}|sk-[a-z0-9_-]{16,}|/Users/|auth[.]json|BEGIN [A-Z ]*PRIVATE KEY",
+            raw,
+        ):
+            raise ValueError("sensitive output in " + str(file))
+
+
 def audit():
+    rescore()
     for file, info in SOURCES["SPRP-SS"]["files"].items():
         if file.startswith("instances/") or file == "LICENSE":
             assert (
