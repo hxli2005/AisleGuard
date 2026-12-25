@@ -182,3 +182,47 @@ class Serial(TestCase):
         self.assertEqual(len(list(self.root.glob("contrast-*.json"))), 16)
         self.assertTrue(any(not load(p)["keep"] for p in self.root.glob("contrast-*.json")))
         self.assertGreater(ledger(self.root)["done"], 200)
+
+
+class Study(TestCase):
+    def test_isolation_fails_closed(self):
+        from aisle.model_study import confirm
+
+        with TemporaryDirectory() as d:
+            q = Queue(Path(d) / "live", lambda: READY)
+            with self.assertRaisesRegex(Stop, "environment_blocked"), q.session():
+                confirm(q, None, None)
+
+    def test_locked_protocol_on_independent_synthetic_fixture(self):
+        from aisle.model_study import confirm
+        from aisle.dataset import generate
+        from aisle.evaluation import evaluate
+
+        # Test protocol order with a development fixture, not any held-out model feedback.
+        t = generate("dev")[0]
+        fixture = {t["parent"]: [t]}
+        calls = []
+
+        def worker(queue, meta, tasks, depth):
+            calls.append(meta["stage"])
+            return [
+                evaluate(case, "B0" if meta["method"] == "B0" else "fallback", meta["track"])
+                for case in tasks
+            ]
+
+        with (
+            TemporaryDirectory() as d,
+            mock.patch("aisle.model_study.groups_for", return_value=fixture),
+        ):
+            q = Queue(
+                Path(d) / "live",
+                lambda: READY | dict(isolation="verified"),
+                send=lambda *a: self.fail(),
+            )
+            with q.session():
+                selected = confirm(q, worker, lambda *a: None)
+                self.assertEqual(selected["comparator"], "B0")
+                self.assertEqual(calls, ["validation"] * 18 + ["frozen_test"] * 18 + ["ood"] * 18)
+                calls.clear()
+                confirm(q, worker, lambda *a: None)
+                self.assertNotIn("validation", calls)

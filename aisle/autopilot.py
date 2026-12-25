@@ -1,6 +1,6 @@
 """Supervised exploratory queue. Model inputs never include the ledger or judge."""
 
-import argparse, json, math
+import argparse, json, math, sys
 from statistics import median
 from .agent import build, extracted, FLAGS
 from .benchmark import check_lock
@@ -9,7 +9,8 @@ from .domain import dump, digest, gold
 from .environment import initial, execute
 from .evaluation import evaluate, summary
 from .runner import Queue, Stop, invoke
-from .storage import load, atomic, checkpoint, packed, fingerprint
+from .storage import load, atomic, checkpoint, packed
+from .model_study import code_version, confirm, external
 
 
 class CodexCliPolicy:
@@ -135,7 +136,7 @@ def run_job(q, meta, tasks, depth=2):
 
 def process(q, groups, notify=lambda *x: None):
     """No call-count cap. Groups and the research stopping rule define the workload."""
-    code = fingerprint(["aisle/" + x + ".py" for x in ("agent", "runner", "autopilot")])
+    code = code_version()
     for item in schedule(groups):
         if q.stop.exists():
             raise Stop(q.stop.read_text().strip())
@@ -183,8 +184,12 @@ def main(mode):
         groups.setdefault(t["parent"], []).append(t)
     if mode == "preview":
         print("Pilot, then matched development groups. CLI isolation unverified. No blind calls.")
-        for item in schedule(groups):
+        group = next(iter(groups))
+        for item in schedule([group]):
             print(dump(item))
+        print(
+            "Remaining development groups, validation, frozen, OOD and upstream CLI comparisons require verified isolation."
+        )
         return
 
     def update(item, result):
@@ -208,9 +213,7 @@ def main(mode):
             lock = q.root / "protocol.json"
             snapshot = dict(
                 version=q.version,
-                source=fingerprint(
-                    ["aisle/" + x + ".py" for x in ("agent", "runner", "autopilot")]
-                ),
+                source=code_version(),
                 bench=digest(load("research/freeze.json")),
             )
             if lock.exists() and load(lock) != snapshot:
@@ -218,9 +221,32 @@ def main(mode):
             atomic(lock, snapshot)
             # With read-only CLI we cannot prove absence of all implicit context.
             # Only a monitored exploratory pilot and its first matched pair are permitted.
-            group = next(iter(groups))
-            process(q, {group: groups[group]}, update)
-            q.halt("environment_blocked")
+            if q.isolation != "verified":
+                group = next(iter(groups))
+                process(q, {group: groups[group]}, update)
+                q.halt("environment_blocked")
+            process(q, groups, update)
+
+            def progress(item, n):
+                checkpoint(
+                    "CLI / " + item["stage"],
+                    f"已归档 {item['method']} {item['track']} {n} 题。",
+                    "继续同一冻结协议。",
+                    calls=ledger(q.root)["process_attempts"],
+                    status="running",
+                )
+
+            confirm(q, run_job, progress)
+            sys.path.insert(0, ".cache/public-python")
+            external(q)
+            atomic(q.root / "accepted", "all scheduled cells archived")
+            checkpoint(
+                "CLI / archived",
+                "实验清单已经归档。",
+                "检查真实模型报告和外部评分。",
+                status="review",
+                calls=ledger(q.root)["process_attempts"],
+            )
     except Stop as e:
         if str(e) in ("already_running", "completed"):
             print(str(e))

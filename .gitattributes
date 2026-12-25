@@ -1,0 +1,4 @@
+# Preserve upstream Latin-1 byte sequences and line endings exactly.
+data/sprp/*.txt -text -diff
+*.gz binary
+*.png binary
