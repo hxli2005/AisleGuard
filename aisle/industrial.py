@@ -15,7 +15,7 @@ def dispatch(task,call):
     if family=='warehouse_wave':
         target=incident['warehouse_id']
         wh=call('get_warehouse_status',warehouse_id=target)['warehouse']
-        records=call('get_distribution_inventory',sku=sku)['records']
+        records=call('get_distribution_inventory',sku=sku,dc_id=target)['records']
         outgoing=call('list_distribution_orders',sku=sku)['orders']
         if wh['carrier_status']!='confirmed':
             wait()
