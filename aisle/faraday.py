@@ -52,6 +52,8 @@ class Adapter:
                 raise ValueError("failed " + name)
             return result
 
+        if getattr(self.policy, "requires_tool_schemas", False):
+            view["tools"] = public(tools.tools)
         return self.policy(json.loads(dump(view)), send)
 
 
@@ -74,7 +76,7 @@ def diagnostics(trace):
     return dict(reads=reads, after_event_repeat=post, changed=changed, unchanged=unchanged)
 
 
-def run():
+def run(policy=None):
     root = verify(FAR)
     sys.path.insert(0, str(root / "src"))
     from faraday_industrial_benchmark.models import load_tasks
@@ -84,7 +86,12 @@ def run():
     assert len(tasks) == 8
     records = []
     for t in tasks:
-        out = BenchmarkRunner().run_task(t, Adapter())
+        adapter = Adapter(policy) if policy else Adapter()
+        if policy:
+            adapter.name = "AisleGuard-adapted-" + policy.method
+        out = BenchmarkRunner().run_task(t, adapter)
+        if policy and policy.halted:
+            raise policy.halted
         s = out.score
         trace = [
             dict(
@@ -121,14 +128,19 @@ def run():
     report = dict(
         commit=SOURCES[FAR]["commit"],
         version="0.8.0",
-        method=Adapter.name,
+        method=adapter.name,
         n=len(records),
         strict=sum(r["strict"] for r in records),
         critical=sum(r["critical"] for r in records),
         score=mean(r["score"] for r in records),
         records=records,
     )
-    atomic("runs/public/faraday.json", report)
+    atomic(
+        "runs/public/faraday.json"
+        if policy is None
+        else policy.queue.root / ("faraday-" + policy.method + ".json"),
+        report,
+    )
     return report
 
 

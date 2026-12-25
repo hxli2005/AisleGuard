@@ -157,7 +157,7 @@ function panel(){
  }
  return '<div class="pad"><p>操作会开始新运行，旧记录可从右下方切回。</p><div class="group">'+
  (settings.scene==='gold'?'<label>优化目标 <select id="objective">'+options({regret:'最坏后悔',cost:'最坏总成本'},settings.objective)+'</select></label>':settings.scene==='route'?'<label>观察者 · 补货通道<select id="free">'+options({1:'已释放',0:'占用中'},Number(settings.free))+'</select></label>':'')+
- btn('undo','返回上次运行','',!undo.length)+btn('import','载入 JSON')+'</div><p class="muted">实时模型仅限独立命令行队列，网页不会发起模型请求。</p></div>'
+ btn('undo','返回上次运行','',!undo.length)+btn('import','载入 JSON')+'</div><p class="muted">实时模型仅限独立命令行队列，网页不会发起模型请求。</p>'+btn('monitor','查看模型实况与已录制轨迹 ↗','link')+'</div>'
 }
 function infoAt(state,p){
  const cur=s;s=state;const result=info(p);s=cur;return result
@@ -223,6 +223,7 @@ function act(id){
  if(op==='aisle'){selected=k;tab=0;return render()}
  if(op==='inject'){const index=d?step:Math.max(0,step-1);return start({...settings,actions:data.trace.slice(0,index).map(x=>x.decision.target),event:k,at:index},index)}
  if(op==='undo'){pause();const a=undo.pop();data=a.data;settings=data.settings;selected=null;step=a.step;replaying=true;tab=0;return render()}
+ if(op==='monitor')return monitor()
  if(op==='input')return dialog('决策端与观察者', '<div class="callout">观察者专用 · '+esc(settings.scene==='gold'?'XY = '+settings.bits:settings.scene==='route'?'补货通道释放 = '+txt(settings.free):'授权变化 = '+(events[settings.event]||'无'))+'</div><h3>Agent 实际输入</h3>'+pre(data.trace[step].input))
  if(op==='e')return dialog('证据 '+k,pre(s.evidence.find(e=>e.id===k)))
  if(op==='receipt')return dialog('行动 #'+(Number(k)+1),pre({proposal:data.trace[k].decision,receipt:Number(k)<step?data.trace[Number(k)+1].state:null}))
@@ -260,3 +261,19 @@ $('results').onclick=()=>dialog('研究复盘 · 离线规则', '<p>AG-1 本地�
 $('reset').onclick=()=>start(initial(settings.scene))
 $('english').onclick=()=>{english=!english;render()}
 start(initial('gold'))
+
+
+async function monitor(){
+ dialog('Codex CLI · 只读观察','<div id="feed">检查本机回执…</div>')
+ const feed=$('feed')
+ async function refresh(){
+  if(!$('drawer').open||!feed.isConnected)return
+  try{
+   const result=await (await fetch('/pilot')).json()
+   feed.innerHTML='<p>'+ (result.active?'终端队列运行中 · 自动刷新':'终端队列未运行')+'</p>'+
+    (result.records.length?result.records.map(rec=>'<details open><summary>'+esc(rec.method)+' · '+esc(rec.deadline)+' 分钟 · XY=10 · 录制回执</summary>'+rec.frames.map(f=>'<div class="callout">t='+esc(f.t)+' · '+esc(f.tool)+' '+esc(f.target)+' · 成本 '+esc(f.cost)+'<br>'+esc(f.reason)+'</div>').join('')+'</details>').join(''):'<p>没有真实模型轨迹。规则运行不会出现在这里。</p>')
+   if(result.active)setTimeout(refresh,2500)
+  }catch{feed.textContent='无法读取本地队列。'}
+ }
+ await refresh()
+}

@@ -45,7 +45,12 @@ def parse(text):
 
 
 def decide(text, answers, depth=6):
-    p, gain, loss, checks, cap, actions = parse(text)
+    return numeric_plan(parse(text), answers, depth)
+
+
+def numeric_plan(parameters, answers, depth=6):
+    p, gain, loss, checks, cap, actions = parameters
+    checks = checks.copy()
     for key, answer in answers:
         _, a, b = checks.pop(key)
         p = bayes(p, a, b, "did not find" not in answer)[1]

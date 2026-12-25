@@ -8,7 +8,7 @@ from .dataset import generate
 from .domain import dump, digest, gold
 from .environment import initial, execute
 from .evaluation import evaluate, summary
-from .runner import Queue, Stop
+from .runner import Queue, Stop, invoke
 from .storage import load, atomic, checkpoint, packed, fingerprint
 
 
@@ -56,6 +56,7 @@ def pilot(queue, meta):
     s = initial(c)
     chain = []
     policy = CodexCliPolicy(queue, meta["method"], meta)
+    frames = []
     while not s["terminal"]:
         raw = dump(dict(contract=c, state=s))
         try:
@@ -65,6 +66,22 @@ def pilot(queue, meta):
             break
         chain.append(digest([policy.method, meta["track"], meta["rep"], chain, raw]))
         s = execute(c, s, answer, {"X": True, "Y": False})
+        frames.append(
+            dict(
+                t=s["t"],
+                cost=s["spent"],
+                tool=answer["tool"],
+                target=answer["target"],
+                reason=answer["reason"],
+                evidence=s["evidence"],
+                terminal=s["terminal"],
+            )
+        )
+        if queue.send is invoke:
+            atomic(
+                queue.root / f"pilot-{meta['deadline']}-{meta['method']}.json",
+                dict(method=meta["method"], deadline=meta["deadline"], frames=frames),
+            )
     return dict(
         observed=s,
         trace=policy.history,

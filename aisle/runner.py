@@ -191,6 +191,7 @@ class Queue:
         self.send, self.sleep = send, sleep
         self.fd = None
         self.version = None
+        self.isolation = None
 
     def halt(self, reason):
         if not self.stop.exists():
@@ -200,6 +201,7 @@ class Queue:
     def gate(self, resume=False):
         if self.stop.exists() and not resume:
             raise Stop(self.stop.read_text().strip())
+        previous_stop = self.stop.stat().st_mtime_ns if self.stop.exists() else None
         state = self.check()
         if state["status"] != "ready":
             self.halt(state["status"])
@@ -207,7 +209,8 @@ class Queue:
         if version["auth"] != "ChatGPT" or self.version and version != self.version:
             self.halt("billing_blocked")
         self.version = version
-        if resume:
+        self.isolation = state.get("isolation")
+        if resume and self.stop.exists() and self.stop.stat().st_mtime_ns == previous_stop:
             self.stop.unlink(missing_ok=True)
         if self.stop.exists():
             raise Stop(self.stop.read_text().strip())
@@ -222,12 +225,18 @@ class Queue:
                     self.halt("request_unknown")
             self.gate(resume)
             self.fd = fd
+            if self.send is invoke:
+                atomic(self.root / "active", str(os.getpid()))
             try:
                 yield self
             finally:
                 self.fd = None
+                if self.send is invoke:
+                    (self.root / "active").unlink(missing_ok=True)
 
     def ask(self, prompt, spec, meta):
+        if (self.root / "accepted").exists():
+            raise Stop("completed")
         if self.fd is None:
             raise Stop("no_lock")
         if len(prompt.encode()) > 48000:
@@ -238,7 +247,7 @@ class Queue:
                 key = digest([text, spec, meta, self.version, repair, retry])
                 path = self.root / ("call-" + key + ".json")
                 record = load(path)
-                if record:
+                if record and record["status"] != "cancelled_before_send":
                     if record["status"] == "done":
                         return record["answer"]
                     if record["status"] == "malformed":

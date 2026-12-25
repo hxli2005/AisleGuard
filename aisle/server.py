@@ -5,7 +5,27 @@ from pathlib import Path
 import argparse
 import json
 from .domain import dump
+from .storage import load
 from .stories import replay_story as run
+
+
+def pilot_feed(root=Path("runs/live")):
+    active = False
+    if (root / "active").exists():
+        import os
+
+        try:
+            os.kill(int((root / "active").read_text()), 0)
+            active = True
+        except (ValueError, OSError):
+            pass
+    frames = [
+        load(p)
+        for t in (10, 9)
+        for method in ("B1", "E")
+        if (p := root / f"pilot-{t}-{method}.json").exists()
+    ]
+    return dict(active=active, records=frames)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -23,6 +43,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = "/index.html" if self.path == "/" else self.path
+        if path == "/pilot":
+            if self.headers.get("Host") not in (
+                f"127.0.0.1:{self.server.server_port}",
+                f"localhost:{self.server.server_port}",
+            ):
+                return self.send_error(403)
+            return self.respond(dump(pilot_feed()).encode(), "application/json")
         if path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()

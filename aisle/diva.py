@@ -103,7 +103,11 @@ def run(split="dev", depth=6, policy=None):
         total=stats(records),
         domains={d: stats([r for r in records if r["domain"] == d]) for d in DOMAINS},
     )
-    base = f"runs/public/diva-{split}-" + ("cli" if policy else f"d{depth}")
+    base = (
+        str(policy.queue.root / f"diva-{split}-{policy.method}")
+        if policy
+        else f"runs/public/diva-{split}-d{depth}"
+    )
     packed(base + ".json.gz", records)
     atomic(base + ".json", report)
     print(report)
