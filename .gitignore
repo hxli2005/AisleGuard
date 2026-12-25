@@ -14,3 +14,4 @@ runs/STOP
 .playwright-cli/
 output/playwright/*.log
 output/playwright/*.yml
+/tmp/

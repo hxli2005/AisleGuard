@@ -36,3 +36,52 @@ def available(c,s):
         return []
     return [k for k,f in c['fields'].items() if f['fee']<=s['budget']
             and s['counts'].get(k,0)<f['limit'] and s['t']+f['delay']<=c['deadline']]
+
+def queries(c,s):
+    return available(c,s)+[f'wait:{m}' for m in c['waits']
+                            if s['steps']>1 and s['t']+m<=c['deadline']]
+
+def charge(c,a):
+    return c['fields'].get(a,{}).get('fee',0)
+
+def duration(c,a):
+    if a.startswith('wait:'):
+        return int(a.split(':')[1])
+    return c['fields'][a]['delay']
+
+def keys(c):
+    """Public independent support: one bit per initially unknown or reset field."""
+    return sorted([k for k in c['fields'] if k not in c['known']]+
+                  [f"{w['key']}@{w['t']}" for w in c['windows'] if w['kind']!='note'])
+
+def version(c,k,t):
+    return sum(w['key']==k and w['kind']!='note' and w['t']<=t for w in c['windows'])
+
+def record(c,s,k,value,as_of,received,source=None):
+    f=c['fields'][k]
+    s['evidence'].append(dict(id='E'+str(len(s['evidence'])+1),key=k,value=value,
+        scope=c.get('sku','wave'),source=source or f['source'],as_of=as_of,
+        received_at=received,valid=True,version=version(c,k,as_of),
+        expires=as_of+f['ttl'] if 'ttl' in f else None,
+        supports=[a for a,p in c['plans'].items() if k in p['needs']]))
+
+def refresh(c,s):
+    for e in s['evidence']:
+        if e['version']!=version(c,e['key'],s['t']):
+            e.update(valid=False,reason='版本窗口已跨越')
+        elif e['expires'] is not None and s['t']>=e['expires']:
+            e.update(valid=False,reason='超过有效期')
+        elif any(x['key']==e['key'] and x['as_of']>e['as_of'] for x in s['evidence']):
+            e.update(valid=False,reason='已被新证据取代')
+
+def references(s,needs):
+    ids={}
+    for e in s['evidence']:
+        if e['valid'] and e['key'] in needs:
+            ids[e['key']]=e['id']
+    return list(ids.values())
+
+def adjustment(c,s):
+    """First admissible time extension supported by evidence. It grants no approval."""
+    return next((d for d in [0,1,3,5] if any(fits(p,s['t'],c['deadline']+d,latest(s))
+                                            for p in c['plans'].values())),None)
