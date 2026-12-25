@@ -1,10 +1,10 @@
-# AisleGuard · Dev / greedy
+# AisleGuard · Dev / dynamic2
 
-一步前瞻可识别单项价值，但会错过互补证据。32 题，失败 0，带惩罚损失 5.344。保留。
+只放宽前瞻深度至二，预期减少双条件引起的过早上报。32 题，失败 0，带惩罚损失 0.375。保留。
 
 后续工作为归类失败并检验下一个假设。
 
-- 最近更新 2026-12-25T17:31:16+00:00
+- 最近更新 2026-12-25T17:31:23+00:00
 - 运行状态 billing_blocked，项目模型请求 0，额外支出预算 0 USD
 - 演示 `make demo`，检查 `make verify`，报告 `make report`
 - 仅在账户持有人核实无任何额外抵扣渠道后主动执行 `AISLEGUARD_NO_OVERAGE_CONFIRMED=yes make resume`
