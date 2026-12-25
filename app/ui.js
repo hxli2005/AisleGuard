@@ -21,7 +21,7 @@ function decisionName(x){return x?(c.fields[x.target]?(x.tool==='ask'?'询问 ·
 const at=t=>settings.scene==='route'?fmt(Math.floor((960-c.deadline+t)/60))+':'+fmt((960-c.deadline+t)%60):'t+'+fmt(t)
 function initial(scene){return {scene,deadline:scenes[scene][1],bits:'10',fee:1,method:'B0',objective:'regret',order,layout:0,free:false,actions:[]}}
 function pause(){clearInterval(timer);timer=null}
-function dialog(title,html){$('detail').innerHTML='<h2>'+esc(title)+'</h2>'+html;$('drawer').showModal()}
+function dialog(title,html){if(timer){pause();render()}$('detail').innerHTML='<h2>'+esc(title)+'</h2>'+html;$('drawer').showModal()}
 async function start(config,index=0,save=true){
  if(busy)return
  busy=true;pause();$('notice').hidden=true
@@ -43,7 +43,7 @@ function info(p){
 }
 function controls(){
  const scene=settings.scene
- return '<label>时限 <input id="deadline" type="range" min="'+(scene==='gold'?8:1)+'" max="'+(scene==='route'?25:14)+'" value="'+c.deadline+'"><b id="out">'+c.deadline+' 分</b></label>'+
+ return '<label title="修改配置将新建运行">时限 <input id="deadline" type="range" min="'+(scene==='gold'?8:1)+'" max="'+(scene==='route'?25:14)+'" value="'+c.deadline+'"><b id="out">'+c.deadline+' 分</b></label>'+
  '<label>查询费 <input type="number" id="fee" min="0" max="10" value="'+settings.fee+'"></label>'+
  (scene==='gold'?'<label>观察者 XY <select id="bits">'+options({'00':'00','01':'01','10':'10','11':'11'},settings.bits)+'</select></label>':
  scene==='route'?'<label>仓库 <select id="layout">'+options(['合成 W-042','SPRP-SS / 0','SPRP-SS / 1'],settings.layout)+'</select></label>'+btn('order','编辑指令','link'):'')+
@@ -84,7 +84,7 @@ function plot(){
  return html
 }
 function map(){
- const l=data.layout,k=selected||d?.target||'',a=data.routes[k]?k:Object.keys(data.routes).find(v=>data.routes[v])
+ const l=data.layout,k=selected||d?.target||data.trace[step-1]?.decision?.target||'',a=data.routes[k]?k:Object.keys(data.routes).find(v=>data.routes[v])
  const r=data.routes[selected||a],closed=Number((selected||a).slice(1))-7
  const X=i=>54+i*605/(l.n-1),Y=i=>65+i*223/(l.h+1),code=i=>'A'+fmt(i+7)
  let svg='<svg class="map" viewBox="0 0 716 340" aria-label="散存仓库与闭合拣货路径" role="group"><defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="#007a79"/></marker></defs>'
@@ -111,7 +111,7 @@ function map(){
  }
  const dx=X(l.depot[0])
  svg+='<circle cx="'+dx+'" cy="288" r="8" stroke="white" stroke-width="2" fill="#193747"/><text x="'+dx+'" y="321" text-anchor="middle" font-weight="600" font-size="14" fill="#193747">出发 / 返回</text></svg>'
- return '<div class="row"><h2>'+esc(selected||a)+' 封道预览</h2>'+btn('routeInfo',r?r.distance+' 距离单位 · '+c.plans[selected||a].duration+' 分钟 ↗':'无可行路线 ↗','link')+'</div><div class="mapScroll">'+svg+'</div><div class="legend"><b>━━ 行走方向　○ 拣取</b><em>× 封闭</em><span>■ 货位</span><span>点击巷道比较</span><span>'+esc(l.name)+'</span></div>'
+ return '<div class="row"><h2>'+esc(selected||a)+' 封道预览</h2>'+btn('routeInfo',r?r.distance+' 距离单位 · '+c.plans[selected||a].duration+' 分钟 ↗':'无可行路线 ↗','link')+'</div><div class="mapScroll">'+svg+'</div><div class="legend"><b>━━ 行走方向　○ 拣取</b><em>× 封闭</em><span>■ 货位</span><span>点击巷道比较</span><span>'+(settings.layout?'SPRP-SS · ':'')+esc(l.name)+'</span></div>'
 }
 function advice(){
  const known=facts(),end=!d
@@ -120,7 +120,7 @@ function advice(){
  const p=safe[0]?.[1],last=p?c.deadline-p.duration:null
  const risky=last===null||last-state.t<2
  const previous=data.trace[step-1]?.decision
- const latest=previous?label(previous.target):''
+ const latest=s.terminal==='unresolved'?'已失去兜底':previous?label(previous.target):''
  const pending=Object.keys(c.fields).filter(k=>known[k]===undefined)
  return '<div class="row"><h2>'+(end?'运行结果':'当前建议')+'</h2>'+tag(end?statuses[s.terminal]||'无安全终局':d.tool,end&&!['completed','escalated'].includes(s.terminal)?'bad':'')+'</div>'+
  '<div><div class="advice">'+esc(end?(latest||'回放结束'):decisionName(d))+'</div><p>'+esc((d||previous)?.reason)+'</p></div>'+
@@ -128,6 +128,10 @@ function advice(){
  (p?'最晚 t='+last+' 启动，可再调查 '+(last-state.t)+' 分钟。':'不能承诺完成，需要核实或上报。')+'</div>'+
  '<div class="block"><div class="row"><h3>证据状态</h3><small>'+pending.length+' 项未知</small></div>'+
  Object.keys(c.fields).map(k=>'<div class="row"><span>'+esc(c.fields[k].label)+'</span>'+tag(txt(known[k]),known[k]===true?'':'warn')+'</div>').join('')+'</div>'+
+ (d&&c.fields[d.target]?'<div class="block"><h3>返回时刻 t='+ (s.t+c.fields[d.target].delay) +'</h3>'+[true,false].map(v=>{
+     const possible=Object.values(c.plans).filter(p=>Object.entries(p.needs).every(([k,b])=>k===d.target?b===v:known[k]===undefined||known[k]===b)&&s.t+c.fields[d.target].delay+p.duration<=c.deadline)
+     return '<div class="row"><small>若'+txt(v)+' · 仍可能</small><small>'+esc(possible.map(p=>p.label).join(' / ')||'无可执行项')+'</small></div>'
+   }).join('')+'</div>':'')+
  '<div class="spacer"></div><div class="row">'+btn('input','查看 Agent 输入 ↗','link')+(end?btn('report','交班报告 ↗','link'):btn('manual','手动选择动作 ↗','link'))+'</div>'
 }
 function panel(){
@@ -148,7 +152,8 @@ function panel(){
    return '<div class="pad">全世界规则重测 · '+(losses.includes(null)?'存在不可行分支，差距不定义':'最坏值 '+Math.max(...losses)+' · 独立参考 '+v+' · 差距 '+(Math.max(...losses)-v))+(settings.actions.length?'（不含手动分支）':'')+'</div>'+
     table(['XY','规则路径','结束','目标值'],data.cases.map(x=>row([x.bits,x.path.join(' → '),x.t,x.loss??'失败'],settings.bits===x.bits)))
   }
-  return '<div class="pad">'+esc(summary())+'</div>'
+  const r=data.review
+  return '<div class="pad">'+(r?'规则重测 · '+r.worlds+' 个世界 · 参考 '+r.value+' · 实际 '+r.regret+' · 额外后悔 '+r.excess+'（不含手动操作）':'手工事件分叉，未分配未来事件支持，不报告根策略差距。')+pre(summary())+'</div>'
  }
  return '<div class="pad"><p>操作会开始新运行，旧记录可从右下方切回。</p><div class="group">'+
  (settings.scene==='gold'?'<label>优化目标 <select id="objective">'+options({regret:'最坏后悔',cost:'最坏总成本'},settings.objective)+'</select></label>':settings.scene==='route'?'<label>观察者 · 补货通道<select id="free">'+options({1:'已释放',0:'占用中'},Number(settings.free))+'</select></label>':'')+
@@ -182,7 +187,7 @@ function render(){
  $('controls').innerHTML=controls()
  $('canvas').innerHTML=plot()
  $('decision').innerHTML=advice()
- $('transport').innerHTML=btn('step','单步 →','primary',!d||!!timer)+btn('play',timer?'Ⅱ 暂停':'▶ 连续执行','',!d)+btn('replay','↶ 回放')+'<div class="spacer"></div>'+btn('json','轨迹 JSON')+btn('md','交班 MD')
+ $('transport').innerHTML=btn('step','单步 →','primary',!d||!!timer)+btn('play',timer?'Ⅱ 暂停':'▶ 连续执行','',!d)+btn('replay','↺ 回放')+'<div class="spacer"></div>'+btn('json','轨迹 JSON')+btn('md','交班 MD')
  $('tabs').innerHTML=['方案比较','证据 '+s.evidence.length,'独立复盘','运行设置'].map((v,i)=>btn('tab-'+i,v,tab===i?'on':'')).join('')
  $('panel').innerHTML=panel()
  $('position').textContent='已执行 '+step+' 步'
@@ -216,14 +221,14 @@ function act(id){
  if(op==='json'||op==='md')return download(op)
  if(op==='tab'){tab=Number(k);return render()}
  if(op==='aisle'){selected=k;tab=0;return render()}
- if(op==='inject'){const index=d?step:Math.max(0,step-1);return start({...settings,actions:[],event:k,at:index},index)}
+ if(op==='inject'){const index=d?step:Math.max(0,step-1);return start({...settings,actions:data.trace.slice(0,index).map(x=>x.decision.target),event:k,at:index},index)}
  if(op==='undo'){pause();const a=undo.pop();data=a.data;settings=data.settings;selected=null;step=a.step;replaying=true;tab=0;return render()}
- if(op==='input')return dialog('Agent 实际输入 · 不含观察者世界',pre(data.trace[step].input))
+ if(op==='input')return dialog('决策端与观察者', '<div class="callout">观察者专用 · '+esc(settings.scene==='gold'?'XY = '+settings.bits:settings.scene==='route'?'补货通道释放 = '+txt(settings.free):'授权变化 = '+(events[settings.event]||'无'))+'</div><h3>Agent 实际输入</h3>'+pre(data.trace[step].input))
  if(op==='e')return dialog('证据 '+k,pre(s.evidence.find(e=>e.id===k)))
  if(op==='receipt')return dialog('行动 #'+(Number(k)+1),pre({proposal:data.trace[k].decision,receipt:Number(k)<step?data.trace[Number(k)+1].state:null}))
  if(op==='plan')return dialog(label(k),pre({plan:c.plans[k],evidence:s.evidence.filter(e=>e.supports.includes(k)),route:data.routes?.[k]}))
  if(op==='routeInfo')return dialog('路线计算','<p>按每分钟 12 距离单位、每件 0.5 分钟、排队 1 分钟，合计向上取整。封道与工时均为合成扩展。</p>'+pre({order:data.layout.demand,routes:data.routes,bins:data.layout.bins}))
- if(op==='report')return dialog('交班报告 · Handover',pre(summary()).replaceAll('\\n','<br>')+data.trace.slice(0,step+1).map((r,i)=>btn('receipt-'+i,'t='+r.state.t+' / '+r.state.spent+' ↗')).join(' '))
+ if(op==='report')return dialog('交班报告 · Handover','<pre>'+esc(summary())+'</pre>'+data.trace.slice(0,step+1).map((r,i)=>btn('receipt-'+i,'t='+r.state.t+' / '+r.state.spent+' ↗')).join(' '))
  if(op==='order')return dialog('主管指令 · 仅支持该句式，区间可改','<textarea id="order">'+esc(settings.order)+'</textarea>'+btn('apply','新建运行','primary'))
  if(op==='apply'){$('drawer').close();return start({...settings,order:$('order').value,actions:[]})}
  if(op==='manual')return dialog('选择下一步 · 提交前将校验硬约束','<div class="group">'+[...Object.keys(c.fields),...Object.keys(c.plans),...(c.escalation?['escalate']:[])].map(a=>btn('go-'+a,esc(label(a)))).join('')+'</div>')
@@ -251,6 +256,7 @@ document.addEventListener('change',async e=>{
   $(id)?.focus()
  }
 })
+$('results').onclick=()=>dialog('研究复盘 · 离线规则', '<p>AG-1 本地冻结结果。图中没有模型成绩。</p>'+['frontier','deadline','recheck'].map(name=>'<a href="/'+name+'.svg" target="_blank" rel="noopener"><img class="figure" alt="'+name+'" src="/'+name+'.svg"></a>').join(''))
 $('reset').onclick=()=>start(initial(settings.scene))
 $('english').onclick=()=>{english=!english;render()}
 start(initial('gold'))

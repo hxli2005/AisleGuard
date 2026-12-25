@@ -27,6 +27,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if path in ("/frontier.svg", "/deadline.svg", "/recheck.svg"):
+            return self.respond(Path("reports" + path).read_bytes(), "image/svg+xml")
         if path not in ("/index.html", "/ui.js", "/style.css"):
             return self.send_error(404)
         self.respond(

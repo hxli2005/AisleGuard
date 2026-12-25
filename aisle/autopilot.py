@@ -107,7 +107,9 @@ def run_job(q, meta, tasks, depth=2):
             policy = (
                 None
                 if meta["method"] == "B0"
-                else CodexCliPolicy(q, meta["method"], meta | dict(input_hash=digest(task["contract"])), depth)
+                else CodexCliPolicy(
+                    q, meta["method"], meta | dict(input_hash=digest(task["contract"])), depth
+                )
             )
             result.append(evaluate(task, meta["method"], meta["track"], policy=policy))
     packed(path, result)

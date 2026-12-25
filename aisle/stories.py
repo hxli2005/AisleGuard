@@ -6,6 +6,7 @@ from .warehouse import layouts, route, minutes
 from .policies import rule
 from .gold import exhaustive, WORLDS
 from .tools import request
+from .evaluation import evaluate
 import re
 
 ORDER = "下午四点前完成本波订单，A08 到 A12 中需要封闭一条巷道维修，尽量缩短拣货距离，不能中断正在进行的补货任务。"
@@ -105,6 +106,12 @@ def scenario(data):
 
 
 def replay_story(data):
+    if not isinstance(data, dict) or not isinstance(data.get("scene"), str):
+        raise ValueError("场景格式错误")
+    if not all(type(data.get(k)) is int for k in ("deadline", "fee")):
+        raise ValueError("时限和费用使用整数")
+    if "at" in data and (type(data["at"]) is not int or not 0 <= data["at"] < 8):
+        raise ValueError("分支位置无效")
     c, w, layout, routes = scenario(data)
     scene = data["scene"]
     actions = data.get("actions", [])
@@ -128,6 +135,8 @@ def replay_story(data):
                 a = rule(dump(visible), method)
             except ValueError:
                 a = None
+                if len(actions) <= len(trace):
+                    s["terminal"] = "unresolved"
             if len(actions) > len(trace):
                 target = actions[len(trace)]
                 if target not in c["plans"] and target not in c["fields"] and target != "escalate":
@@ -168,4 +177,10 @@ def replay_story(data):
                 )
             )
         result["cases"] = cases
+    elif not event:
+        task = dict(id="demo", parent="demo", factor=scene, contract=c)
+        evaluation = evaluate(task, method)
+        result["review"] = {
+            k: evaluation[k] for k in ("value", "regret", "excess", "allowed", "worlds")
+        }
     return result
