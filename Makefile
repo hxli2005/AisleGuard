@@ -12,3 +12,6 @@ preflight: $(PY)
 	$(PY) -m aisle.budget
 demo: $(PY)
 	$(PY) -m aisle.server
+.PHONY: autopilot resume stop status preview cost
+autopilot resume stop status preview cost: $(PY)
+	$(PY) -m aisle.autopilot $@

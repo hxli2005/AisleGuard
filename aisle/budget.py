@@ -61,7 +61,11 @@ def rate_limits(cwd):
             if not until(1):
                 return {}, []
             send(method="initialized", params={})
-            send(method="account/rateLimits/read", id=2, params={})
+            send(
+                method="account/rateLimits/read",
+                id=2,
+                params={"supportsLunaReserve": False, "excludeResetCreditDetails": True},
+            )
             result = until(2)
             return result, notifications
         finally:
@@ -108,7 +112,7 @@ def assess(limits, updates=(), confirmed=False):
     )
 
 
-def preflight():
+def preflight(identity=None):
     info = dict(
         auth="unknown",
         cli=None,
@@ -164,6 +168,16 @@ def preflight():
         info.update(
             assess(limits, notifications, os.getenv("AISLEGUARD_NO_OVERAGE_CONFIRMED") == "yes")
         )
+        if identity is not None:
+            active = limits.get("accountId")
+            if identity and active != identity[0]:
+                info["status"] = "billing_blocked"
+            if not identity:
+                identity.append(active)
+        info["eligibility"] = "holder_confirmed" if info["status"] == "ready" else "unverified"
+        info["isolation"] = "monitored development only"
+        info["splits"] = ["dev"]
+        info["continue"] = "make resume"
     return info
 
 
