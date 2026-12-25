@@ -75,3 +75,19 @@ def inject(c,s,world,kind):
         record(c,s,key,False,s['t'],s['t'])
     refresh(c,s)
     return c,s,world
+
+def execute(c,s,d,world):
+    """Use the proposed action verbatim or fail. Never silently substitute a plan."""
+    from .tools import validate,compute
+    import time
+    try:
+        validate(c,s,d)
+    except ValueError as error:
+        return dict(s,terminal='invalid',error=str(error))
+    if d['tool'] in ('simulate','verify'):
+        started=time.perf_counter_ns()
+        result=compute(c,s,d)
+        # CPU time is a resource metric, excluded from the public history.
+        return dict(s,steps=s['steps']-1,local=s.get('local',0)+1,
+                    calculations=s.get('calculations',[])+[result])
+    return apply(c,s,d['target'],world,d['evidence_ids'],d['change'])

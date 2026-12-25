@@ -3,26 +3,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
 import json
-from .domain import gold, dump
-from .environment import initial, apply
-from .gold import exhaustive, WORLDS
-from .planning import choose
-
-def run(data):
-    deadline=int(data['deadline'])
-    fee=int(data['fee'])
-    bits=data['bits']
-    if bits not in WORLDS or not 8<=deadline<=16 or not 0<=fee<=10:
-        raise ValueError
-    c=gold(deadline,fee)
-    s=initial(c)
-    rows=[]
-    while not s['terminal']:
-        action=choose(c,s)
-        rows.append(dict(state=s,action=action))
-        s=apply(c,s,action,dict(zip('XY',map(lambda v:v=='1',bits))))
-    rows.append(dict(state=s,action=None))
-    return dict(config=c,trace=rows,reference=exhaustive(deadline,fee))
+from .domain import dump
+from .stories import replay_story as run
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self,data,mime):
@@ -35,6 +17,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         path='/index.html' if self.path=='/' else self.path
+        if path=='/favicon.ico':
+            self.send_response(204)
+            self.end_headers()
+            return
         if path not in ('/index.html','/ui.js','/style.css'):
             return self.send_error(404)
         self.respond(Path('app'+path).read_bytes(),{'html':'text/html','js':'text/javascript','css':'text/css'}[path.split('.')[-1]])
@@ -47,8 +33,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             result=run(json.loads(self.rfile.read(n)))
             self.respond(dump(result).encode(),'application/json')
-        except (ValueError,KeyError,TypeError,IndexError):
-            self.send_error(400)
+        except (ValueError,KeyError,TypeError,IndexError,OverflowError) as error:
+            self.respond(dump({'error':str(error)[:160]}).encode(),'application/json')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()

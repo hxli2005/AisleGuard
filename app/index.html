@@ -1,8 +1,34 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AisleGuard · 出库决策</title><link rel="stylesheet" href="/style.css">
-<main><h1>AisleGuard · 自动线与人工兜底</h1>
-<label>时限<input id="deadline" type="range" min="8" max="12" value="10"></label>
-<label>查询费<input id="fee" type="number" min="0" max="10" value="1"></label>
-<label>观察者世界<select id="bits"><option>10</option><option>11</option><option>00</option><option>01</option></select></label>
-<button id="next">单步</button><button id="reset">从头回放</button>
-<h2 id="summary"></h2><pre></pre></main><script src="/ui.js"></script></html>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AisleGuard · 出库决策台</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="bar">
+ <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 29V11L18 3L33 11V29L18 34Z" fill="none" stroke="#6ce1d6" stroke-width="2.8"/><path d="M11 24V14H15V24ZM21 24V14H25V24Z" fill="white"/></svg>AisleGuard</div>
+ <div class="topName">出库决策台</div><div class="spacer"></div>
+ <span class="identity" id="mode"></span><button id="english">EN 摘要</button><button id="reset">↺ 重置</button>
+</div></header>
+<main>
+<nav aria-label="业务场景" id="nav"></nav>
+<section class="heading">
+ <div><div class="eyebrow" id="wave"></div><h1 id="title"></h1></div>
+ <div class="clock" id="clock"></div>
+</section>
+<p id="translation" hidden lang="en"></p>
+<div id="notice" role="alert" hidden></div>
+<div class="layout">
+ <section class="card stage">
+  <div id="controls"></div>
+  <div id="canvas"></div>
+  <div id="transport"></div>
+ </section>
+ <section class="card decision" aria-live="polite" id="decision"></section>
+</div>
+<div class="layout lower">
+ <section class="card"><div class="tabs" id="tabs"></div><div id="panel"></div></section>
+ <section class="card"><div class="row pad"><h2>行动记录</h2><span class="muted" id="position"></span></div><div id="timeline"></div></section>
+</div>
+<footer><span>教学模拟 · 金额为业务成本单位 · 无生产连接</span><span>本地离线 / AisleGuard</span></footer>
+</main>
+<dialog id="drawer"><form method="dialog"><button aria-label="关闭" class="close">×</button></form><div id="detail"></div></dialog>
+<script src="/ui.js"></script></body></html>
