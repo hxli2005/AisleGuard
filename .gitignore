@@ -10,3 +10,7 @@ runs/live/
 runs/sessions/
 runs/STOP
 *.log
+
+.playwright-cli/
+output/playwright/*.log
+output/playwright/*.yml

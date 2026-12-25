@@ -3,3 +3,5 @@
 下一条检查命令为 `git status -sb`。
 
 P0.1 通过。make gold 与 make test 可用。未核实超额保障，实时队列保持关闭。下一步 make demo。
+
+P0.2 通过。make demo，浏览器单步显示 t=1 与 E1，独立参考只在终局呈现。下一步做动态状态、地图与完整评测。
