@@ -1,11 +1,11 @@
-# AisleGuard · P0.1
-已通读任务书。初始仅有任务书，已初始化本地 Git，Python 3.12.13，Codex CLI 0.177.3 显示 ChatGPT 登录。无账单保障声明，实时推理阻断，项目模型进程 0。仅做只读额度核验。下一步实现 74 树与 10/9 分钟案例，随后接入工作台及独立评测。
-下一条检查命令为 `git status -sb`。
+# AisleGuard · Dev / greedy
 
-P0.1 通过。make gold 与 make test 可用。未核实超额保障，实时队列保持关闭。下一步 make demo。
+一步前瞻可识别单项价值，但会错过互补证据。32 题，失败 0，带惩罚损失 5.344。保留。
 
-P0.2 通过。make demo，浏览器单步显示 t=1 与 E1，独立参考只在终局呈现。下一步做动态状态、地图与完整评测。
+后续工作为归类失败并检验下一个假设。
 
-已验证动态时钟、独立递推与穷举。36 个小题交叉核验，SPRP-SS 两例与原表一致。下一步接入工作台四场景。七项测试通过。
-
-P0.3 四故事可操作，已在 Chromium 检查首屏及窄屏，原始截图在 output/playwright。make test 通过。下一步建立双轨协议及配对开发实验。
+- 最近更新 2026-12-25T17:31:16+00:00
+- 运行状态 billing_blocked，项目模型请求 0，额外支出预算 0 USD
+- 演示 `make demo`，检查 `make verify`，报告 `make report`
+- 仅在账户持有人核实无任何额外抵扣渠道后主动执行 `AISLEGUARD_NO_OVERAGE_CONFIRMED=yes make resume`
+- [实验报告](reports/latest.md) · [版本记录](research/decisions.jsonl) · [账本](runs/manifest.json)
