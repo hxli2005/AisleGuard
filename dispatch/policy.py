@@ -3,7 +3,7 @@
 import json
 import sys
 
-METHODS = ("margin", "review", "adaptive")
+METHODS = ("margin", "review", "adaptive", "reserve", "mask", "onsite")
 MARGIN = 0.005  # half a percentage point, not a significance test
 
 
@@ -14,6 +14,17 @@ def decide(method, view, ask):
     if len(cars) <= 1:
         return None, "single"
     top = sorted(range(len(cars)), key=lambda i: (cars[i]["est_travel_s"], i))[:8]
+    if method == "onsite":
+        first = cars[top[0]]
+        if first["distance_m"] == 0 and first["robot_id"] not in view["reserved"]:
+            return None, "already_there"
+    if method in ("reserve", "mask"):
+        free = [i for i in top if cars[i]["robot_id"] not in view["reserved"]]
+        if not free:
+            return None, "no_free_top"
+        if method == "reserve":
+            return (free[0], "reserve") if free[0] != top[0] else (None, "delegate")
+        top = free
     samples = 4 if method == "margin" else 2
     values, base, _ = ask(top, samples)
     best = max(range(len(top)), key=lambda j: (values[j], -top[j]))
@@ -30,7 +41,7 @@ def decide(method, view, ask):
     for n in range(1, count + 1):
         scores, default, _ = ask([car], 1)
         delta.append(scores[0] - default)
-        if method == "adaptive" and n in (2, 4) and n < count:
+        if method in ("adaptive", "mask", "onsite") and n in (2, 4) and n < count:
             if min(delta) > MARGIN:
                 return car, "early_win"
             if max(delta) <= MARGIN:

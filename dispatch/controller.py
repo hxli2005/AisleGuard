@@ -12,6 +12,8 @@ from .adapter import public
 class Controller:
     def __init__(self, method):
         self.method = method
+        self.reserved = set()
+        self.clock, self.last_task = None, -1
 
     def __enter__(self):
         self.root = tempfile.TemporaryDirectory()
@@ -30,11 +32,17 @@ class Controller:
             raise RuntimeError("controller failed")
 
     def observe(self, previous):
-        self.previous = previous
+        if previous is not None:
+            self.reserved.add(previous)
 
     def act(self, trial, obs):
         ctx = public(trial.env, obs)
-        view = dict(candidates=ctx["candidates"], budget=trial.limit)
+        # No batching, stable task order. A new round may share the previous
+        # timestamp, but repeats an older pending task. Audit against actual events.
+        if ctx["sim_time_s"] != self.clock or ctx["task_id"] <= self.last_task:
+            self.reserved.clear()
+        self.clock, self.last_task = ctx["sim_time_s"], ctx["task_id"]
+        view = dict(candidates=ctx["candidates"], budget=trial.limit, reserved=sorted(self.reserved))
         message = view
         while True:
             print(json.dumps(message, allow_nan=False), file=self.proc.stdin, flush=True)
