@@ -1,0 +1,61 @@
+"""One decision at a time. This module has no environment, seed or judge."""
+
+import json
+import sys
+
+METHODS = ("margin", "review", "adaptive")
+MARGIN = 0.005  # half a percentage point, not a significance test
+
+
+def decide(method, view, ask):
+    if method not in METHODS:
+        raise ValueError(method)
+    cars = view["candidates"]
+    if len(cars) <= 1:
+        return None, "single"
+    top = sorted(range(len(cars)), key=lambda i: (cars[i]["est_travel_s"], i))[:8]
+    samples = 4 if method == "margin" else 2
+    values, base, _ = ask(top, samples)
+    best = max(range(len(top)), key=lambda j: (values[j], -top[j]))
+    car = top[best]
+    if samples == 4:
+        return (car, "margin") if values[best] - base > MARGIN else (None, "below_margin")
+    if values[best] <= base:
+        return None, "no_gain"
+
+    # The challenge is locked. Only the fresh paired differences below count.
+    budget = view["budget"] - (len(top) + 1) * samples
+    count = min(8, budget // 2)
+    delta = []
+    for n in range(1, count + 1):
+        scores, default, _ = ask([car], 1)
+        delta.append(scores[0] - default)
+        if method == "adaptive" and n in (2, 4) and n < count:
+            if min(delta) > MARGIN:
+                return car, "early_win"
+            if max(delta) <= MARGIN:
+                return None, "early_stop"
+    if sum(delta) > count * MARGIN and sum(d > 0 for d in delta) * 2 > count:
+        return car, "confirmed"
+    return None, "unconfirmed"
+
+
+def serve(method):
+    # Guards against accidental I/O from this trusted, versioned policy.
+    def guard(event, args):
+        if event in ("open", "import") or event.startswith(("socket.", "os.", "subprocess.")):
+            raise PermissionError(event)
+
+    sys.addaudithook(guard)
+
+    def ask(slots, samples):
+        print(json.dumps([slots, samples]), flush=True)
+        return json.loads(input())
+
+    for line in sys.stdin:
+        slot, reason = decide(method, json.loads(line), ask)
+        print(json.dumps([slot, reason]), flush=True)
+
+
+if __name__ == "__main__":
+    serve(sys.argv[1])

@@ -1,0 +1,18 @@
+[package]
+name = "dispatch-events"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "dispatch-events"
+path = "events.rs"
+
+[dependencies]
+serde_json = "1"
+waremax-core = { path = "../../.cache/dispatch/waremax/crates/waremax-core" }
+waremax-config = { path = "../../.cache/dispatch/waremax/crates/waremax-config" }
+waremax-policies = { path = "../../.cache/dispatch/waremax/crates/waremax-policies" }
+waremax-testing = { path = "../../.cache/dispatch/waremax/crates/waremax-testing" }
+waremax-sim = { path = "../../.cache/dispatch/waremax/crates/waremax-sim" }
+waremax-metrics = { path = "../../.cache/dispatch/waremax/crates/waremax-metrics" }
