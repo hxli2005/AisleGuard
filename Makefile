@@ -3,7 +3,7 @@ PY = .venv/bin/python
 PORT ?= 8765
 .PHONY: setup test gold preflight demo
 setup: $(PY)
-$(PY):
+.venv/bin/python:
 	$(PYTHON) -m venv --without-pip .venv
 test: $(PY)
 	$(PY) -m unittest discover -v
