@@ -14,6 +14,7 @@ METHODS = (
     "patient",
     "veto",
     "reuse",
+    "merge",
 )
 MARGIN = 0.005  # half a percentage point, not a significance test
 
@@ -41,13 +42,20 @@ def decide(method, view, ask):
     # bound auction always selects top[0]. It is stateless, so the
     # delegate branch already evaluates this action on identical draws.
     width = len(top) + 1
-    reuse = method == "reuse" and cars[top[0]]["est_travel_s"] < 5
+    reuse = method in ("reuse", "merge") and cars[top[0]]["est_travel_s"] < 5
     slots = top[1:] if reuse else top
+    # When delegation already loses a same-round collision, every
+    # other reserved car also leaves the task pending. No extra branch.
+    if method == "merge" and reuse and cars[top[0]]["robot_id"] in view["reserved"]:
+        slots = [i for i in slots if cars[i]["robot_id"] not in view["reserved"]]
+        if not slots:
+            return None, "equivalent"
     values, base, suggestion = ask(slots, samples)
     if reuse:
         if suggestion != top[0]:
             raise ValueError("auction bound changed")
-        values = [base, *values]
+        tested = dict(zip(slots, values, strict=True))
+        values = [tested.get(i, base) for i in top]
     best = max(range(len(top)), key=lambda j: (values[j], -top[j]))
     car = top[best]
     if samples == 4:
@@ -63,7 +71,7 @@ def decide(method, view, ask):
         scores, default, _ = ask([car], 1)
         delta.append(scores[0] - default)
         if (
-            method in ("adaptive", "mask", "onsite", "patient", "veto", "reuse")
+            method in ("adaptive", "mask", "onsite", "patient", "veto", "reuse", "merge")
             and n in (2, 4)
             and n < count
         ):
@@ -76,7 +84,11 @@ def decide(method, view, ask):
                 return None, "early_stop"
         # A strict majority can no longer be reached, even if all remaining
         # pairs win. No possible early unanimous win after a non-positive pair.
-        if method in ("veto", "reuse") and n < count and 2 * sum(d <= 0 for d in delta) >= count:
+        if (
+            method in ("veto", "reuse", "merge")
+            and n < count
+            and 2 * sum(d <= 0 for d in delta) >= count
+        ):
             return None, "majority_impossible"
     if sum(delta) > count * MARGIN and sum(d > 0 for d in delta) * 2 > count:
         return car, "confirmed"

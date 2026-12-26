@@ -65,7 +65,7 @@ $(D):
 dispatch-pilot: $(D)
 	$(D) -m dispatch.pilot
 dispatch-dev: $(D)
-	nice -n 10 $(D) -m dispatch dev --methods auction fixed4 reuse --replica -j $(JOBS)
+	nice -n 10 $(D) -m dispatch dev --methods auction fixed4 merge --replica -j $(JOBS)
 dispatch-grid: $(D)
 	nice -n 10 $(D) -m dispatch grid --replica -j $(JOBS)
 dispatch-freeze: $(D)

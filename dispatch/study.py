@@ -77,11 +77,14 @@ def cost_proof():
     rows = []
     for scene in SCENARIOS:
         for seed in DEV:
-            reference, veto, reuse = [
-                load(receipt("dev", m, scene, seed)) for m in ("adaptive", "veto", "reuse")
+            reference, veto, reuse, merge = [
+                load(receipt("dev", m, scene, seed)) for m in ("adaptive", "veto", "reuse", "merge")
             ]
-            for x, y, z in zip(reference["trace"], veto["trace"], reuse["trace"], strict=True):
-                if not (x[:4] == y[:4] == z[:4] and x[4] >= y[4] >= z[4]):
+            for x, y, z, w in zip(
+                reference["trace"], veto["trace"], reuse["trace"], merge["trace"], strict=True
+            ):
+                unchanged = w[:3] == z[:3] and (z[3] == w[3] or (w[4] == 0 and w[-1] == "equivalent"))
+                if not (unchanged and x[:4] == y[:4] == z[:4] and x[4] >= y[4] >= z[4] >= w[4]):
                     raise ValueError(f"cost-only ablation changed a decision: {scene} {seed}")
             rows.append(
                 {
@@ -91,6 +94,7 @@ def cost_proof():
                     "adaptive": reference["row"]["branches"],
                     "veto": veto["row"]["branches"],
                     "reuse": reuse["row"]["branches"],
+                    "merge": merge["row"]["branches"],
                 }
             )
     return rows
