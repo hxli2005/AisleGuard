@@ -1,0 +1,110 @@
+"""Only development receipts participate in selection. Freeze once, then fail closed."""
+
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from statistics import mean
+import subprocess
+
+from .adapter import FIXED, SCENARIOS, SHA
+from .bench import BASELINES, DEV, HIGH, ROOT, SCRATCH, TEST, atomic, dump, receipt, sha
+from .policy import METHODS, MARGIN
+from .records import DATA, RESEARCH, REPORT, crosscheck, load, read, summary, table
+
+LOCK = RESEARCH/"freeze.json"
+SCREEN = (*HIGH, "reserve")
+ELIGIBLE = tuple(m for m in METHODS if m not in SCREEN)
+FULL = (*BASELINES, *ELIGIBLE)
+SOURCES = [f"dispatch/{name}.py" for name in
+           ("__init__", "__main__", "policy", "controller", "adapter", "bench", "study", "records")]
+SOURCES += ["requirements-dispatch.lock", "scripts/dispatch_setup.sh",
+            "research/dispatch/protocol.md", "data/dispatch/baselines_v1.csv", "data/dispatch/dev-controls.csv"]
+
+
+def hashes(paths):
+    return {str(p): sha(Path(p).read_bytes()) for p in paths}
+
+
+def development():
+    """Complete matrix; intentionally short screens cannot win."""
+    for method in (*FULL, *SCREEN):
+        seeds = DEV if method in FULL else DEV[:2]
+        for scene in SCENARIOS:
+            yield summary(read("dev",method,scene,seeds))
+
+
+def select(rows):
+    index={(r["method"],r["scene"]):r for r in rows}
+    line=index["fixed4","Tight"]["level_pct"]-1
+    candidates=[]
+    for m in ELIGIBLE:
+        peak,tight=index[m,"Peak"],index[m,"Tight"]
+        if min(peak["n"],tight["n"]) != len(DEV):
+            raise ValueError("incomplete development rows")
+        candidates.append(dict(method=m,peak=peak["level_pct"],tight=tight["level_pct"],
+                               eligible=tight["level_pct"]>=line,
+                               branches=peak["total_branches"]+tight["total_branches"]))
+    rank=sorted(candidates,key=lambda r:(not r["eligible"],-r["peak"],r["branches"],ELIGIBLE.index(r["method"])))
+    return rank
+
+
+def inputs():
+    return hashes(receipt("dev",m,sc,s) for m in (*FULL,*SCREEN) for sc in SCENARIOS
+                  for s in (DEV if m in FULL else DEV[:2]))
+
+
+def verify_lock():
+    lock=load(LOCK)
+    if (hashes(SOURCES)!=lock["source"] or SHA!=lock["upstream"] or lock["dev"]!=list(DEV)
+            or lock["public"]!=list(TEST) or inputs()!=lock["receipts"]
+            or lock["primary"] != lock["rank"][0]["method"] or
+            sha(dump({k:v for k,v in lock.items() if k!="digest"}).encode())!=lock["digest"]):
+        raise ValueError("freeze drift")
+    return lock["primary"]
+
+
+def upstream_check():
+    import importlib.metadata
+    import waremax_gym
+
+    root = SCRATCH/"waremax"
+    def git(*args):
+        return subprocess.check_output(["git","-C",str(root),*args],text=True).strip()
+    if git("rev-parse","HEAD")!=SHA or git("status","--porcelain"):
+        raise ValueError("unexpected upstream checkout")
+    for dep in Path("requirements-dispatch.lock").read_text().splitlines()+["waremax-gym==0.3.0"]:
+        package,version = dep.split("==")
+        if importlib.metadata.version(package)!=version:
+            raise ValueError(f"dependency drift {package}")
+    native_source=root/"crates/waremax-gym/python/waremax_gym"
+    for p in native_source.glob("*.py"):
+        if p.read_bytes() != Path(waremax_gym.__file__).with_name(p.name).read_bytes():
+            raise ValueError(f"vendored package mismatch {p.name}")
+
+
+def freeze():
+    if LOCK.exists():
+        print("Already frozen:",verify_lock())
+        return
+    if (ROOT/"test").exists():
+        raise ValueError("benchmark results already exist")
+    upstream_check()
+    rows=list(development())
+    rank=select(rows)
+    checks=list(crosscheck("dev"))
+    if any(r["discrepancies"] for r in checks):
+        raise ValueError("inspect control discrepancy before freeze")
+    table(REPORT/"dev-control-check.csv",checks)
+    table(REPORT/"development.csv",rows)
+    lock=dict(utc=datetime.now(timezone.utc).isoformat(),upstream=SHA,
+              registered=SCENARIOS,dev=list(DEV),public=list(TEST),primary=rank[0]["method"],
+              rank=rank,source=hashes(SOURCES),receipts=inputs(),
+              controls=list(BASELINES),comparison=FIXED,metric="info.service_level",
+              selection="Tight >= fixed4 minus 1 pp, then Peak mean, fewer branches across both scenes, simpler rule",
+              inference="paired differences (pp), two-sided Student t 95%, df 29. Peak primary, Tight regression. Auction secondary.",
+              failure="No stopping by score. Skip verified receipts. Missing/infrastructure only. Incomplete is not a result.",
+              parameters=dict(base="auction",horizon_s=300,max_candidates=8,margin=MARGIN,
+                              budget="4*(min(n,8)+1), zero if n<=1",streams="upstream key XOR (batch<<48)"))
+    lock["digest"]=sha(dump(lock).encode())
+    atomic(LOCK,json.dumps(lock,ensure_ascii=False,indent=2)+"\n")
+    print(verify_lock(),lock["digest"])

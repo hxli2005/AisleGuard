@@ -1,0 +1,194 @@
+{
+  "utc": "2026-12-26T03:14:58.834238+00:00",
+  "head": "91f61d78fabeaaf0fecad81b3af1d053a691293b",
+  "release": "v0.3.0",
+  "issue_count_including_pr": 80,
+  "pull_count": 26,
+  "comments_48": 0,
+  "issues": [
+    {
+      "id": 74,
+      "title": "Benchmark whether congestion-aware routing or the reservation traffic policy changes the v1 heuristic ranking",
+      "state": "open",
+      "url": "https://github.com/darg-labs/waremax/issues/74",
+      "updated": "2026-12-22T09:22:49Z"
+    },
+    {
+      "id": 73,
+      "title": "Benchmark a batch assignment heuristic (min-cost matching per dispatch round) on the v1 scenarios",
+      "state": "open",
+      "url": "https://github.com/darg-labs/waremax/issues/73",
+      "updated": "2026-12-22T09:22:37Z"
+    },
+    {
+      "id": 72,
+      "title": "Measure how often same-round reassignment drops a dispatch decision, and whether masking it changes the baselines",
+      "state": "open",
+      "url": "https://github.com/darg-labs/waremax/issues/72",
+      "updated": "2026-12-22T09:22:26Z"
+    },
+    {
+      "id": 64,
+      "title": "Reproduce the v1 heuristic baselines on macOS arm64, Windows or Linux arm64 and commit the receipt",
+      "state": "open",
+      "url": "https://github.com/darg-labs/waremax/issues/64",
+      "updated": "2026-12-22T09:20:54Z"
+    },
+    {
+      "id": 48,
+      "title": "Make the causal rollout reference more conservative and measure the gain",
+      "state": "open",
+      "url": "https://github.com/darg-labs/waremax/issues/48",
+      "updated": "2026-12-21T22:00:23Z"
+    },
+    {
+      "id": 47,
+      "title": "Add a deadline-aware dispatch heuristic and benchmark it on the v1 scenarios",
+      "state": "open",
+      "url": "https://github.com/darg-labs/waremax/issues/47",
+      "updated": "2026-12-21T22:00:13Z"
+    },
+    {
+      "id": 43,
+      "title": "Re-run the v1 rollout baselines on recorded hardware and commit the receipt",
+      "state": "closed",
+      "url": "https://github.com/darg-labs/waremax/issues/43",
+      "updated": "2026-12-22T00:58:36Z"
+    }
+  ],
+  "pulls": [
+    {
+      "id": 37,
+      "title": "build(deps): bump openenv from 1.0.0 to 1.1.0 in /crates/waremax-gym in the pip-deps group across 1 directory",
+      "url": "https://github.com/darg-labs/waremax/pull/37"
+    },
+    {
+      "id": 36,
+      "title": "build(deps): bump pinia from 2.3.1 to 4.1.1 in /crates/waremax-api/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/36"
+    },
+    {
+      "id": 35,
+      "title": "build(deps-dev): bump typescript from 5.9.3 to 7.1.2 in /crates/waremax-api/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/35"
+    },
+    {
+      "id": 34,
+      "title": "build(deps): bump pinia from 2.3.1 to 4.1.1 in /apps/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/34"
+    },
+    {
+      "id": 33,
+      "title": "build(deps): bump typescript from 5.9.3 to 7.1.2 in /apps/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/33"
+    },
+    {
+      "id": 32,
+      "title": "build(deps): bump dtolnay/rust-toolchain from 1.89 to 1.120 in the actions-deps group",
+      "url": "https://github.com/darg-labs/waremax/pull/32"
+    },
+    {
+      "id": 20,
+      "title": "Bump typescript from 5.9.3 to 7.0.2 in /crates/waremax-api/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/20"
+    },
+    {
+      "id": 19,
+      "title": "Bump pinia from 2.3.1 to 4.1.0 in /crates/waremax-api/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/19"
+    },
+    {
+      "id": 18,
+      "title": "Bump typescript from 5.9.3 to 7.0.2 in /apps/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/18"
+    },
+    {
+      "id": 17,
+      "title": "Bump pinia from 2.3.1 to 4.1.0 in /apps/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/17"
+    },
+    {
+      "id": 16,
+      "title": "Bump the npm-deps group across 2 directories with 1 update",
+      "url": "https://github.com/darg-labs/waremax/pull/16"
+    },
+    {
+      "id": 15,
+      "title": "Bump node from 22-alpine to 26-alpine in /apps/frontend",
+      "url": "https://github.com/darg-labs/waremax/pull/15"
+    },
+    {
+      "id": 14,
+      "title": "Bump rust from 1.88-slim-bookworm to 1.100-slim-bookworm in /docker in the docker-deps group across 1 directory",
+      "url": "https://github.com/darg-labs/waremax/pull/14"
+    },
+    {
+      "id": 13,
+      "title": "Update stable-baselines3 requirement from >=2.3 to >=2.9.2 in /crates/waremax-gym/python",
+      "url": "https://github.com/darg-labs/waremax/pull/13"
+    },
+    {
+      "id": 12,
+      "title": "Update stable-baselines3 requirement from >=2.3 to >=2.9.2 in /crates/waremax-gym",
+      "url": "https://github.com/darg-labs/waremax/pull/12"
+    },
+    {
+      "id": 11,
+      "title": "Update sb3-contrib requirement from >=2.3 to >=2.9.2 in /crates/waremax-gym",
+      "url": "https://github.com/darg-labs/waremax/pull/11"
+    },
+    {
+      "id": 10,
+      "title": "Update gymnasium requirement from >=1.0 to >=1.4.0 in /crates/waremax-gym",
+      "url": "https://github.com/darg-labs/waremax/pull/10"
+    },
+    {
+      "id": 9,
+      "title": "Bump actions/setup-python from 5 to 7",
+      "url": "https://github.com/darg-labs/waremax/pull/9"
+    },
+    {
+      "id": 8,
+      "title": "Bump actions/checkout from 4 to 7",
+      "url": "https://github.com/darg-labs/waremax/pull/8"
+    },
+    {
+      "id": 7,
+      "title": "Bump actions/setup-node from 4 to 7",
+      "url": "https://github.com/darg-labs/waremax/pull/7"
+    },
+    {
+      "id": 6,
+      "title": "Bump the npm group in /crates/waremax-api/frontend with 6 updates",
+      "url": "https://github.com/darg-labs/waremax/pull/6"
+    },
+    {
+      "id": 5,
+      "title": "Update sb3-contrib requirement from >=2.3 to >=2.9.2 in /crates/waremax-gym/python",
+      "url": "https://github.com/darg-labs/waremax/pull/5"
+    },
+    {
+      "id": 4,
+      "title": "Update stable-baselines3 requirement from >=2.3 to >=2.9.2 in /crates/waremax-gym/python",
+      "url": "https://github.com/darg-labs/waremax/pull/4"
+    },
+    {
+      "id": 3,
+      "title": "Update maturin requirement from <2.0,>=1.7 to >=1.16.0,<2.0 in /crates/waremax-gym/python",
+      "url": "https://github.com/darg-labs/waremax/pull/3"
+    },
+    {
+      "id": 2,
+      "title": "Update gymnasium requirement from >=1.0 to >=1.4.0 in /crates/waremax-gym/python",
+      "url": "https://github.com/darg-labs/waremax/pull/2"
+    },
+    {
+      "id": 1,
+      "title": "Bump the npm group in /apps/frontend with 4 updates",
+      "url": "https://github.com/darg-labs/waremax/pull/1"
+    }
+  ],
+  "forks": [
+    "https://github.com/yfq2sh9y5z-web/waremax"
+  ]
+}

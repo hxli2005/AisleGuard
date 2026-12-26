@@ -91,3 +91,34 @@ def audit(cell):
             row["sim_time_s"], row["orders_completed"], row["orders_late"]):
         raise ValueError("Gym / native terminal mismatch")
     return check_events(log, trace)
+
+
+def inspect_all():
+    from .bench import BASELINES, DEV, ROOT, TEST, atomic, load, receipt
+    from .records import SCENARIOS
+    from .study import FULL, SCREEN, verify_lock
+    import gzip
+
+    primary = verify_lock()
+    rows = []
+    for split, methods in (("dev", (*FULL, *SCREEN)), ("test", (*BASELINES, primary))):
+        for scene in SCENARIOS:
+            for seed in (DEV if split == "dev" else TEST):
+                stream = None
+                for method in methods:
+                    if method in SCREEN and seed not in DEV[:2]:
+                        continue
+                    path = receipt(split, method, scene, seed)
+                    cell = load(path)
+                    result = audit(cell)
+                    if stream and result["stream"] != stream:
+                        raise ValueError(f"different external orders {scene} {seed} {method}")
+                    stream = result["stream"]
+                    rows.append(dict(split=split,method=method,scene=scene,seed=seed,
+                                     receipt=sha(path.read_bytes()), **result))
+    path = ROOT / "events.json.gz"
+    if path.exists() and load(path)!=rows:
+        raise ValueError("native replay differs from archived check")
+    if not path.exists():
+        atomic(path,gzip.compress(dump(rows).encode(),mtime=0))
+    print(len(rows),"complete native replays with matched offers, assignments and order streams")
