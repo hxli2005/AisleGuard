@@ -1,15 +1,15 @@
 """Run complete episodes. One resumable receipt per (split, method, scene, seed)."""
 
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from datetime import datetime, timezone
-from pathlib import Path
-from time import perf_counter
 import gzip
 import hashlib
 import json
 import math
 import os
 import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from datetime import UTC, datetime
+from pathlib import Path
+from time import perf_counter
 
 from .adapter import HEURISTICS, SCENARIOS, SHA, Trial, cap, environment, score, step
 
@@ -55,7 +55,8 @@ def episode(method, scene, seed, controller=None):
 
     if seed not in DEV:
         from .study import verify_lock
-        if seed not in TEST or method not in (*BASELINES,verify_lock()):
+
+        if seed not in TEST or method not in (*BASELINES, verify_lock()):
             raise ValueError("unregistered evaluation")
     if controller is not None and controller.method != method:
         raise ValueError("controller mismatch")
@@ -66,7 +67,7 @@ def episode(method, scene, seed, controller=None):
     t0 = perf_counter()
     obs, _ = env.reset(seed=seed)
     trace, times, evidence = [], [], []
-    done, reward = False, 0.
+    done, reward = False, 0.0
     while not done:
         k = len(trace)
         t = perf_counter()
@@ -86,73 +87,97 @@ def episode(method, scene, seed, controller=None):
         if controller:
             controller.observe(info["prev_choice"])
         if seed in TEST and trial.calls:
-            evidence.append([k,trial.calls])
+            evidence.append([k, trial.calls])
         reward += r
         times.append(elapsed)
         trace.append([n, trial.slot, info["prev_choice"], trial.base, trial.spent, elapsed, reason])
     wall = perf_counter() - t0
-    row = dict(scene=scene, method=method, seed=seed, decisions=len(trace),
-               rollout_decisions=sum(t[4] > 0 for t in trace), wall_s=wall,
-               return_routed=reward, branches=sum(t[4] for t in trace),
-               budget=sum(cap(t[0]) for t in trace),
-               overrides=sum(t[1] is not None for t in trace),
-               p50_us=pct(times, 50), p95_us=pct(times, 95), **score(info))
-    return dict(row=row, trace=trace, evidence=evidence)
+    row = dict(
+        scene=scene,
+        method=method,
+        seed=seed,
+        decisions=len(trace),
+        rollout_decisions=sum(t[4] > 0 for t in trace),
+        wall_s=wall,
+        return_routed=reward,
+        branches=sum(t[4] for t in trace),
+        budget=sum(cap(t[0]) for t in trace),
+        overrides=sum(t[1] is not None for t in trace),
+        p50_us=pct(times, 50),
+        p95_us=pct(times, 95),
+        **score(info),
+    )
+    return {"row": row, "trace": trace, "evidence": evidence}
 
 
 def run_one(split, method, scene, seed, jobs, replica=False):
     from .records import validate
     from .study import LOCK
+
     if (split, seed in DEV, seed in TEST) not in (("dev", True, False), ("test", False, True)):
         raise ValueError("wrong split")
     target = receipt(split, method, scene, seed)
     path = SCRATCH / "replica" / target if replica else target
-    seal = load(LOCK)["digest"] if split=="test" else None
+    seal = load(LOCK)["digest"] if split == "test" else None
     if path.exists():
-        cell=load(path)
-        row=validate(cell,split,method,scene,seed)
-        if seal and cell["seal"]!=seal:
+        cell = load(path)
+        row = validate(cell, split, method, scene, seed)
+        if seal and cell["seal"] != seal:
             raise ValueError("cache from different freeze")
         return row, "cached"
-    if split=="dev" and LOCK.exists() and not replica:
+    if split == "dev" and LOCK.exists() and not replica:
         raise ValueError("development closed after freeze")
-    start = datetime.now(timezone.utc).isoformat()
+    start = datetime.now(UTC).isoformat()
     try:
         if method in (*BASELINES, *HIGH):
             out = episode(method, scene, seed)
         else:
             from .controller import Controller
+
             with Controller(method) as policy:
                 out = episode(method, scene, seed, policy)
         out.update(start=start, jobs=jobs, upstream=SHA, split=split)
-        raw=out.pop("evidence")
+        raw = out.pop("evidence")
         if seal:
             out.update(seal=seal, evidence_sha=sha(dump(raw).encode()))
-            name="replica-evidence" if replica else "evidence"
-            atomic(SCRATCH/name/method/path.name, gzip.compress(dump(raw).encode(),mtime=0))
-        validate(out,split,method,scene,seed)
+            name = "replica-evidence" if replica else "evidence"
+            atomic(SCRATCH / name / method / path.name, gzip.compress(dump(raw).encode(), mtime=0))
+        validate(out, split, method, scene, seed)
         atomic(path, gzip.compress(dump(out).encode(), mtime=0))
         return out["row"], "done"
     except BaseException:
-        error = traceback.format_exc().replace(str(Path.cwd()), "[project]").replace(str(Path.home()), "~")
-        atomic((SCRATCH if replica else ROOT) / "failures" / f"{split}-{scene}-{method}-{seed}-{os.getpid()}-{start.replace(':','')}.txt",
-               start + "\n" + error)
+        error = (
+            traceback.format_exc().replace(str(Path.cwd()), "[project]").replace(str(Path.home()), "~")
+        )
+        atomic(
+            (SCRATCH if replica else ROOT)
+            / "failures"
+            / f"{split}-{scene}-{method}-{seed}-{os.getpid()}-{start.replace(':', '')}.txt",
+            start + "\n" + error,
+        )
         raise
 
 
-def same_result(a,b):
+def same_result(a, b):
     def stable(cell):
-        r={k:v for k,v in cell["row"].items() if k not in ("wall_s","p50_us","p95_us")}
-        return r, [t[:5]+t[6:] for t in cell["trace"]],cell.get("evidence_sha")
-    return stable(a)==stable(b)
+        r = {k: v for k, v in cell["row"].items() if k not in ("wall_s", "p50_us", "p95_us")}
+        return r, [t[:5] + t[6:] for t in cell["trace"]], cell.get("evidence_sha")
+
+    return stable(a) == stable(b)
 
 
 def batch(split, methods, scenes, seeds, jobs, replica=False):
     from .study import upstream_check
+
     upstream_check()
     if split == "test":
         from .study import verify_lock
-        if tuple(methods) != (*BASELINES, verify_lock()) or seeds != TEST or tuple(scenes) != tuple(SCENARIOS):
+
+        if (
+            tuple(methods) != (*BASELINES, verify_lock())
+            or seeds != TEST
+            or tuple(scenes) != tuple(SCENARIOS)
+        ):
             raise ValueError("benchmark is indivisible")
     elif split != "dev" or not set(seeds) <= set(DEV):
         raise ValueError("wrong split")
@@ -164,14 +189,20 @@ def batch(split, methods, scenes, seeds, jobs, replica=False):
             if split == "test":
                 print(status, r["method"], r["scene"], r["seed"], flush=True)
             else:
-                print(status, r["method"], r["scene"], r["seed"],
-                      f'{100*r["service_level"]:.3f}% {r["branches"]} branches {r["wall_s"]:.2f}s', flush=True)
+                print(
+                    status,
+                    r["method"],
+                    r["scene"],
+                    r["seed"],
+                    f"{100 * r['service_level']:.3f}% {r['branches']} branches {r['wall_s']:.2f}s",
+                    flush=True,
+                )
     if replica:
-        mismatch=[]
-        for split,m,sc,s,*_ in tasks:
-            canonical=receipt(split,m,sc,s)
-            if not same_result(load(canonical),load(SCRATCH/"replica"/canonical)):
+        mismatch = []
+        for phase, m, sc, s, *_ in tasks:
+            canonical = receipt(phase, m, sc, s)
+            if not same_result(load(canonical), load(SCRATCH / "replica" / canonical)):
                 mismatch.append(str(canonical))
         if mismatch:
             raise ValueError(f"reproduction drift: {mismatch}")
-        print("Independent reproduction matched",len(tasks),"rows (excluding times)")
+        print("Independent reproduction matched", len(tasks), "rows (excluding times)")

@@ -12,8 +12,10 @@ def environment(scene, snapshots=True, v1=True):
     from waremax_gym import WaremaxAllocEnv, scenario_kwargs
 
     return WaremaxAllocEnv(
-        **scenario_kwargs(SCENARIOS[scene]), reward_mode="routed",
-        observation_version=int(v1), snapshots=snapshots
+        **scenario_kwargs(SCENARIOS[scene]),
+        reward_mode="routed",
+        observation_version=int(v1),
+        snapshots=snapshots,
     )
 
 
@@ -26,23 +28,36 @@ def public(env, obs):
         car["slot"] = i
         car["speed_mps"] = round(float(obs["robots"][i, 8]) * 3, 5)
         car["dx_m"], car["dy_m"] = [round(float(z) * 50, 4) for z in obs["robots"][i, 5:7]]
-        if not math.isclose(math.hypot(car["dx_m"], car["dy_m"]), car["distance_m"], abs_tol=.0002):
+        if not math.isclose(math.hypot(car["dx_m"], car["dy_m"]), car["distance_m"], abs_tol=0.0002):
             raise ValueError("clipped offsets")
     return c
 
 
 def score(info):
     """Keep full precision and reconstruct both sides of the registered KPI."""
-    fields = ("orders_completed", "orders_late", "orders_open", "orders_open_overdue",
-              "service_level", "p95_lateness_s", "avg_cycle_time_s", "throughput_per_hour",
-              "on_time_rate", "sim_time_s")
+    fields = (
+        "orders_completed",
+        "orders_late",
+        "orders_open",
+        "orders_open_overdue",
+        "service_level",
+        "p95_lateness_s",
+        "avg_cycle_time_s",
+        "throughput_per_hour",
+        "on_time_rate",
+        "sim_time_s",
+    )
     row = {k: info[k] for k in fields}
     on = info["orders_completed"] - info["orders_late"]
     denominator = info["orders_completed"] + info["orders_open_overdue"]
     if info["errored"] or info["service_level"] != (on / denominator if denominator else 0.0):
         raise ValueError("terminal KPI mismatch")
-    return dict(row, on_time=on, denominator=denominator,
-                not_due=info["orders_open"] - info["orders_open_overdue"])
+    return dict(
+        row,
+        on_time=on,
+        denominator=denominator,
+        not_due=info["orders_open"] - info["orders_open_overdue"],
+    )
 
 
 def step(env, slot):
@@ -88,10 +103,17 @@ class Trial:
     def rollout(self, *, base, horizon_s, samples, sample_seed, candidates):
         slots = list(range(self.n)) if candidates is None else list(candidates)
         cost = (len(slots) + 1) * samples
-        if (base != "auction" or horizon_s != 300 or type(samples) is not int or samples < 1
-                or not slots or any(type(i) is not int or not 0 <= i < self.n for i in slots)
-                or len(set(slots)) != len(slots) or self.spent + cost > self.limit
-                or sample_seed != self.key ^ (len(self.calls) << 48)):
+        if (
+            base != "auction"
+            or horizon_s != 300
+            or type(samples) is not int
+            or samples < 1
+            or not slots
+            or any(type(i) is not int or not 0 <= i < self.n for i in slots)
+            or len(set(slots)) != len(slots)
+            or self.spent + cost > self.limit
+            or sample_seed != self.key ^ (len(self.calls) << 48)
+        ):
             raise ValueError("illegal rollout")
         values, value, action = self.env.rollout(
             base=base, horizon_s=horizon_s, samples=samples, sample_seed=sample_seed, candidates=slots
@@ -100,13 +122,25 @@ class Trial:
             raise ValueError("unstable recommendation")
         self.base = action
         self.spent += cost
-        self.calls.append(dict(slots=slots, samples=samples, stream=sample_seed,
-                               scores=[float(values[i]) for i in slots], default=value))
+        self.calls.append(
+            {
+                "slots": slots,
+                "samples": samples,
+                "stream": sample_seed,
+                "scores": [float(values[i]) for i in slots],
+                "default": value,
+            }
+        )
         return values, value, action
 
     def compare(self, slots, samples):
-        self.rollout(base="auction", horizon_s=300, samples=samples,
-                     sample_seed=self.key ^ (len(self.calls) << 48), candidates=slots)
+        self.rollout(
+            base="auction",
+            horizon_s=300,
+            samples=samples,
+            sample_seed=self.key ^ (len(self.calls) << 48),
+            candidates=slots,
+        )
         batch = self.calls[-1]
         return batch["scores"], batch["default"], self.base
 

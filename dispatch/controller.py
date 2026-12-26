@@ -1,10 +1,10 @@
 """Pipe protocol for the policy process. No filesystem, environment object or seed in requests."""
 
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 from .adapter import public
 
@@ -18,8 +18,20 @@ class Controller:
     def __enter__(self):
         self.root = tempfile.TemporaryDirectory()
         self.proc = subprocess.Popen(
-            [sys.executable, "-I", "-S", "-B", str(Path(__file__).with_name("policy.py").resolve()), self.method],
-            cwd=self.root.name, env={}, stdin=-1, stdout=-1, text=True, bufsize=1,
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                "-B",
+                str(Path(__file__).with_name("policy.py").resolve()),
+                self.method,
+            ],
+            cwd=self.root.name,
+            env={},
+            stdin=-1,
+            stdout=-1,
+            text=True,
+            bufsize=1,
         )
         return self
 
@@ -42,7 +54,11 @@ class Controller:
         if ctx["sim_time_s"] != self.clock or ctx["task_id"] <= self.last_task:
             self.reserved.clear()
         self.clock, self.last_task = ctx["sim_time_s"], ctx["task_id"]
-        view = dict(candidates=ctx["candidates"], budget=trial.limit, reserved=sorted(self.reserved))
+        view = {
+            "candidates": ctx["candidates"],
+            "budget": trial.limit,
+            "reserved": sorted(self.reserved),
+        }
         message = view
         while True:
             print(json.dumps(message, allow_nan=False), file=self.proc.stdin, flush=True)

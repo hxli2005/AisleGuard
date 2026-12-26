@@ -2,18 +2,29 @@
 
 import argparse
 import json
-import os
-from pathlib import Path
 import subprocess
 import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
 from time import perf_counter
-from datetime import datetime, timezone
 
 from aisle.budget import clean_env, rate_limits
 from aisle.runner import Stop, Temporary, classify, command, event, exclusive
+
 from .adapter import Trial
 from .bench import ROOT, SCRATCH, atomic, dump, load, sha
-from .points import GROUPS, LIMIT, MODEL, MODES, PROMPT, SEEDS, execute, point, request, schema
+from .points import (
+    GROUPS,
+    LIMIT,
+    MODEL,
+    MODES,
+    PROMPT,
+    SEEDS,
+    execute,
+    point,
+    request,
+    schema,
+)
 
 LIVE = ROOT / "model"
 PRIVATE = SCRATCH / "subject"
@@ -25,9 +36,17 @@ def gate(confirmed):
     if not confirmed or STOP.exists():
         raise Stop("missing_confirmation_or_stopped")
     with tempfile.TemporaryDirectory() as tmp:
+
         def cli(*args):
-            return subprocess.check_output(["codex", *args], cwd=tmp, env=clean_env(),
-                                           timeout=10, stderr=subprocess.STDOUT, text=True).strip()
+            return subprocess.check_output(
+                ["codex", *args],
+                cwd=tmp,
+                env=clean_env(),
+                timeout=10,
+                stderr=subprocess.STDOUT,
+                text=True,
+            ).strip()
+
         if cli("login", "status") != "Logged in using ChatGPT":
             raise Stop("chatgpt_login_required")
         version = cli("--version")
@@ -35,11 +54,19 @@ def gate(confirmed):
     identity = result.get("accountId")
     if not identity or result.get("ordinaryUsageAllowed") is not True:
         raise Stop("no_verified_allowance")
-    buckets = [result.get("rateLimits") or {}, *(result.get("rateLimitsByLimitId") or {}).values(), *notices]
+    buckets = [
+        result.get("rateLimits") or {},
+        *(result.get("rateLimitsByLimitId") or {}).values(),
+        *notices,
+    ]
     for b in buckets:
-        if (b.get("planType") not in ("pro", "plus", "promax", "prolite")
-                or b.get("spendControlReached") is not False or b.get("rateLimitReachedType")
-                or not b.get("primary") or (b.get("credits") or {}).get("unlimited")):
+        if (
+            b.get("planType") not in ("pro", "plus", "promax", "prolite")
+            or b.get("spendControlReached") is not False
+            or b.get("rateLimitReachedType")
+            or not b.get("primary")
+            or (b.get("credits") or {}).get("unlimited")
+        ):
             raise Stop("unverified_account_or_limit")
         for window in (b.get("primary"), b.get("secondary")):
             if window and not 0 <= window.get("usedPercent", 100) < 95:
@@ -61,8 +88,17 @@ def invoke(prompt, spec):
     cmd = command()[:-1] + ["--model", MODEL, "--disable", "browser_use", "-"]
     with tempfile.TemporaryDirectory(prefix="dispatch-") as d:
         atomic(Path(d) / "action.schema.json", dump(spec))
-        proc = subprocess.run(cmd, cwd=d, env=clean_env(), input=prompt.encode(),
-                              stdout=-1, stderr=-1, timeout=120, start_new_session=True)
+        proc = subprocess.run(
+            cmd,
+            cwd=d,
+            env=clean_env(),
+            input=prompt.encode(),
+            stdout=-1,
+            stderr=-1,
+            timeout=120,
+            start_new_session=True,
+            check=False,
+        )
         usage = {}
         done = False
         for line in proc.stdout.splitlines():
@@ -87,8 +123,15 @@ def ask(root, prompt, spec, confirmed):
             raise Stop(r["status"])
         return r
     version = gate(confirmed)
-    r = dict(model=MODEL, effort="medium", cli=version, auth="ChatGPT", input_sha=key,
-             started=datetime.now(timezone.utc).isoformat(), status="started")
+    r = {
+        "model": MODEL,
+        "effort": "medium",
+        "cli": version,
+        "auth": "ChatGPT",
+        "input_sha": key,
+        "started": datetime.now(UTC).isoformat(),
+        "status": "started",
+    }
     if STOP.exists():
         raise Stop("stopped")
     atomic(rec, dump(r))
@@ -131,16 +174,23 @@ def session(env, ctx, seed, k, mode, root, confirmed):
             final, value = execute(action, ctx, history, trial)
         except ValueError as exc:
             status = "invalid"
-            history.append(dict(action=action, error=str(exc)))
+            history.append({"action": action, "error": str(exc)})
             break
         if final:
             status, slot = "submitted", value
-            history.append(dict(action=action))
+            history.append({"action": action})
             break
-        history.append(dict(id=f"E{i+1}", action=action, result=value))
-    result = dict(mode=mode, status=status, slot=slot, calls=refs, history=history,
-                  branches=trial.spent, batches=trial.calls)
-    atomic(path, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
+        history.append({"id": f"E{i + 1}", "action": action, "result": value})
+    result = {
+        "mode": mode,
+        "status": status,
+        "slot": slot,
+        "calls": refs,
+        "history": history,
+        "branches": trial.spent,
+        "batches": trial.calls,
+    }
+    atomic(path, json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     return result
 
 
@@ -160,15 +210,15 @@ def run(confirmed, single=False):
                     continue
                 target = point(seed, group)
                 if not target:
-                    atomic(root / "missing.json", dump(dict(seed=seed, group=group)))
+                    atomic(root / "missing.json", dump({"seed": seed, "group": group}))
                     continue
-                env, obs, k, ctx = target
-                state = dict(seed=seed, group=group, decision=k, context=ctx)
+                env, _obs, k, ctx = target
+                state = {"seed": seed, "group": group, "decision": k, "context": ctx}
                 path = root / "point.json"
                 if path.exists() and load(path) != state:
                     raise Stop("snapshot mismatch")
                 atomic(path, dump(state))
-                for mode in (MODES if seed % 2 == 0 else MODES[::-1]):
+                for mode in MODES if seed % 2 == 0 else MODES[::-1]:
                     r = session(env, ctx, seed, k, mode, root, confirmed)
                     print(seed, group, mode, r["status"], len(r["calls"]), "calls", flush=True)
                     if single:
@@ -177,8 +227,31 @@ def run(confirmed, single=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--existing-only", action="store_true",
-                   help="I verified the CLI billing account cannot auto-reload or incur a new charge.")
-    p.add_argument("--pilot", action="store_true", help="First real experimental case, reused in the study")
+    p.add_argument(
+        "--existing-only",
+        action="store_true",
+        help="I verified the CLI billing account cannot auto-reload or incur a new charge.",
+    )
+    p.add_argument(
+        "--pilot", action="store_true", help="First real experimental case, reused in the study"
+    )
+    p.add_argument(
+        "--replica", action="store_true", help="Fresh opt-in queue, separate from published subjects"
+    )
     args = p.parse_args()
-    run(args.existing_only, args.pilot)
+    if args.replica:
+        LIVE = SCRATCH / "replica-subjects/model"
+        PRIVATE = SCRATCH / "replica-subjects/private"
+        STOP = PRIVATE / "STOP"
+    try:
+        run(args.existing_only, args.pilot)
+    except Stop as exc:
+        p.exit(2, f"No further request: {exc}\n")
+    if args.replica and not args.pilot:
+        from . import judge
+        from .study import verify_lock
+
+        judge.LIVE = LIVE
+        judge.POINTS = LIVE.parent / "points"
+        judge.REPORT = LIVE.parent / "report"
+        judge.evaluate(verify_lock(), jobs=1)

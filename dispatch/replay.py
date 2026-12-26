@@ -1,20 +1,19 @@
 """After a shift has been recorded, branch it one decision at a time."""
 
-from concurrent.futures import ProcessPoolExecutor
-from collections import Counter
-from pathlib import Path
 import gzip
 import json
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 
 from .adapter import Trial, environment, public, score, step
-from .audit import events, check_events, order_book, order_hash
+from .audit import check_events, events, order_book, order_hash
 from .bench import DEV, ROOT, SCRATCH, atomic, dump, load, receipt, sha
-from .records import table, REPORT
+from .records import REPORT, table
 
 
 def after(snapshot, slot):
     child = environment("Peak", snapshots=False)
-    obs, _ = child.restore(snapshot)
+    child.restore(snapshot)
     _, _, done, _, info = step(child, slot)
     robot = info["prev_choice"]
     while not done:
@@ -51,7 +50,7 @@ def scan(job):
     obs, _ = env.reset(seed=seed)
     claimed, rows = set(), []
     for k, (record, offer) in enumerate(zip(cell["trace"], log["offers"], strict=True)):
-        n, slot, robot, base, cost, us, reason = record
+        _n, slot, robot, base, cost, us, reason = record
         rnd, clock, task, order, requested, suggested = offer
         if slot is not None:
             ctx = public(env, obs)
@@ -62,16 +61,44 @@ def scan(job):
             default = next((c for c in cars if c["robot_id"] == suggested), None)
             if base != (default and default["slot"]):
                 raise ValueError("base mismatch")
-            kind = ("deferred" if suggested is None else "default_collision" if (rnd,suggested) in claimed
-                    else "override_collision" if (rnd,robot) in claimed else "two_cars")
+            kind = (
+                "deferred"
+                if suggested is None
+                else "default_collision"
+                if (rnd, suggested) in claimed
+                else "override_collision"
+                if (rnd, robot) in claimed
+                else "two_cars"
+            )
             delta = b["service_level"] - a["service_level"]
-            rows.append(dict(seed=seed, decision=k, clock=clock, task=task, order=order,
-                method=method, kind=kind, reason=reason, branches=cost, elapsed_us=us,
-                default=suggested, robot=robot, slot=slot, base_slot=base,
-                distance_a=default and default["distance_m"], distance_b=cars[slot]["distance_m"],
-                speed_a=default and default["speed_mps"], speed_b=cars[slot]["speed_mps"],
-                on_a=a["on_time"], denominator_a=a["denominator"], on_b=b["on_time"],
-                denominator_b=b["denominator"], delta_on=b["on_time"]-a["on_time"], delta_pp=100*delta))
+            rows.append(
+                {
+                    "seed": seed,
+                    "decision": k,
+                    "clock": clock,
+                    "task": task,
+                    "order": order,
+                    "method": method,
+                    "kind": kind,
+                    "reason": reason,
+                    "branches": cost,
+                    "elapsed_us": us,
+                    "default": suggested,
+                    "robot": robot,
+                    "slot": slot,
+                    "base_slot": base,
+                    "distance_a": default and default["distance_m"],
+                    "distance_b": cars[slot]["distance_m"],
+                    "speed_a": default and default["speed_mps"],
+                    "speed_b": cars[slot]["speed_mps"],
+                    "on_a": a["on_time"],
+                    "denominator_a": a["denominator"],
+                    "on_b": b["on_time"],
+                    "denominator_b": b["denominator"],
+                    "delta_on": b["on_time"] - a["on_time"],
+                    "delta_pp": 100 * delta,
+                }
+            )
         if robot is not None:
             claimed.add((rnd, robot))
         obs, _, done, _, info = step(env, slot)
@@ -79,7 +106,7 @@ def scan(job):
             raise ValueError("replay mismatch")
     if not done or not score(info).items() <= cell["row"].items():
         raise ValueError("terminal mismatch")
-    atomic(path, dump(dict(key=key, rows=rows)))
+    atomic(path, dump({"key": key, "rows": rows}))
     return rows
 
 
@@ -88,17 +115,27 @@ def select(rows):
     if not options:
         raise ValueError("no two-car overrides")
     primary = next((r for r in options if r["delta_on"]), options[0])
-    failure = next((r for r in options if r["delta_pp"]<0),
-                   next((r for r in options if r["delta_pp"]==0),None))
+    failure = next(
+        (r for r in options if r["delta_pp"] < 0), next((r for r in options if r["delta_pp"] == 0), None)
+    )
     picks = [primary]
     if failure and failure != primary:
         picks.append(failure)
     if primary["delta_pp"] <= 0:
-        win = next((r for r in options if r["delta_pp"]>0),None)
+        win = next((r for r in options if r["delta_pp"] > 0), None)
         if win and win not in picks:
             picks.append(win)
-    tradeoff = next((r for r in options if (r["distance_a"]-r["distance_b"])*(
-        r["distance_a"]/r["speed_a"]-r["distance_b"]/r["speed_b"])<0 and r["delta_on"]), None)
+    tradeoff = next(
+        (
+            r
+            for r in options
+            if (r["distance_a"] - r["distance_b"])
+            * (r["distance_a"] / r["speed_a"] - r["distance_b"] / r["speed_b"])
+            < 0
+            and r["delta_on"]
+        ),
+        None,
+    )
     if tradeoff and tradeoff not in picks:
         picks.append(tradeoff)
     return picks
@@ -119,54 +156,91 @@ def details(r, folder):
     rnd = shadow["offers"][k][0]
     held = sorted({o[4] for o in shadow["offers"][:k] if o[0] == rnd and o[4] is not None})
     trial = Trial(env, seed, k)
-    view = dict(candidates=ctx["candidates"], reserved=held, budget=trial.limit)
-    slot, reason = decide(method,view,trial.compare)
-    if (slot,reason,trial.spent,trial.base)!=(r["slot"],r["reason"],r["branches"],r["base_slot"]):
+    view = {"candidates": ctx["candidates"], "reserved": held, "budget": trial.limit}
+    slot, reason = decide(method, view, trial.compare)
+    if (slot, reason, trial.spent, trial.base) != (
+        r["slot"],
+        r["reason"],
+        r["branches"],
+        r["base_slot"],
+    ):
         raise ValueError("archived decision did not reproduce")
-    a,b = branch_pair(env,slot)
-    if (a["on_time"],b["on_time"],100*(b["service_level"]-a["service_level"])) != (r["on_a"],r["on_b"],r["delta_pp"]):
+    a, b = branch_pair(env, slot)
+    if (a["on_time"], b["on_time"], 100 * (b["service_level"] - a["service_level"])) != (
+        r["on_a"],
+        r["on_b"],
+        r["delta_pp"],
+    ):
         raise ValueError("branches did not reproduce")
     ledgers = []
-    for outcome, action in ((a,None),(b,slot)):
-        log = events("Peak",seed,prefix+[action])
+    for outcome, action in ((a, None), (b, slot)):
+        log = events("Peak", seed, prefix + [action])
         check = check_events(log)
         if order_hash(log) != order_hash(shadow):
             raise ValueError("external order streams differ")
-        if (log["completed"],log["late"],log["end"]) != (
-            outcome["orders_completed"],outcome["orders_late"],outcome["sim_time_s"]):
+        if (log["completed"], log["late"], log["end"]) != (
+            outcome["orders_completed"],
+            outcome["orders_late"],
+            outcome["sim_time_s"],
+        ):
             raise ValueError("snapshot and event log differ")
-        if not any(e["event_type"]=="TaskAssign" and e["timestamp"]==ctx["sim_time_s"]
-                   and e["details"]["task_id"]==ctx["task_id"] and e["details"]["robot_id"]==outcome["robot"]
-                   for e in log["events"]):
+        if not any(
+            e["event_type"] == "TaskAssign"
+            and e["timestamp"] == ctx["sim_time_s"]
+            and e["details"]["task_id"] == ctx["task_id"]
+            and e["details"]["robot_id"] == outcome["robot"]
+            for e in log["events"]
+        ):
             raise ValueError("chosen vehicle did not receive the task")
         ledger = order_book(log)
         ledgers.append(ledger)
-        name = f'{seed}-{k}-{"keep" if action is None else "change"}.json.gz'
-        atomic(folder/name, gzip.compress(dump(log).encode(), mtime=0))
+        name = f"{seed}-{k}-{'keep' if action is None else 'change'}.json.gz"
+        atomic(folder / name, gzip.compress(dump(log).encode(), mtime=0))
         outcome.update(audit=check, log=name)
-    x,y=ledgers
-    changes = [dict(id=i, before=x[i], after=y[i]) for i in x if x[i]["status"] != y[i]["status"]]
-    saved = [r["id"] for r in changes if r["after"]["status"]=="on_time"]
-    hurt = [r["id"] for r in changes if r["before"]["status"]=="on_time"]
-    if len(saved)-len(hurt) != b["audit"]["unique_on"]-a["audit"]["unique_on"]:
+    x, y = ledgers
+    changes = [{"id": i, "before": x[i], "after": y[i]} for i in x if x[i]["status"] != y[i]["status"]]
+    saved = [r["id"] for r in changes if r["after"]["status"] == "on_time"]
+    hurt = [r["id"] for r in changes if r["before"]["status"] == "on_time"]
+    if len(saved) - len(hurt) != b["audit"]["unique_on"] - a["audit"]["unique_on"]:
         raise ValueError("unique net mismatch")
-    oid=ctx["order_id"]
-    return dict(source=r, before=ctx, round=rnd, reserved=held, prefix=prefix,
-                choice=slot, default=trial.base, budget=trial.limit, batches=trial.calls,
-                keep=a, change=b, saved=saved,hurt=hurt,changes=changes,
-                focus=dict(id=oid, before=x[oid], after=y[oid]), nodes=shadow["nodes"])
+    oid = ctx["order_id"]
+    return {
+        "source": r,
+        "before": ctx,
+        "round": rnd,
+        "reserved": held,
+        "prefix": prefix,
+        "choice": slot,
+        "default": trial.base,
+        "budget": trial.limit,
+        "batches": trial.calls,
+        "keep": a,
+        "change": b,
+        "saved": saved,
+        "hurt": hurt,
+        "changes": changes,
+        "focus": {"id": oid, "before": x[oid], "after": y[oid]},
+        "nodes": shadow["nodes"],
+    }
 
 
 def build(jobs=4):
     from .study import verify_lock
+
     method = verify_lock()
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        rows = [r for group in pool.map(scan,[(method,s) for s in DEV]) for r in group]
-    table(REPORT/"forks.csv",rows)
+        rows = [r for group in pool.map(scan, [(method, s) for s in DEV]) for r in group]
+    table(REPORT / "forks.csv", rows)
     folder = ROOT / "replay"
-    examples = [details(r,folder) for r in select(rows)]
-    data = dict(method=method, n=len(rows), kinds=Counter(r["kind"] for r in rows),
-                wins=sum(r["delta_pp"]>0 for r in rows), losses=sum(r["delta_pp"]<0 for r in rows),
-                ties=sum(r["delta_pp"]==0 for r in rows), examples=examples)
-    atomic(folder/"examples.json",json.dumps(data,ensure_ascii=False,indent=2)+"\n")
-    print(method, len(rows), [(r["source"]["seed"],r["source"]["decision"]) for r in examples])
+    examples = [details(r, folder) for r in select(rows)]
+    data = {
+        "method": method,
+        "n": len(rows),
+        "kinds": Counter(r["kind"] for r in rows),
+        "wins": sum(r["delta_pp"] > 0 for r in rows),
+        "losses": sum(r["delta_pp"] < 0 for r in rows),
+        "ties": sum(r["delta_pp"] == 0 for r in rows),
+        "examples": examples,
+    }
+    atomic(folder / "examples.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    print(method, len(rows), [(r["source"]["seed"], r["source"]["decision"]) for r in examples])

@@ -51,3 +51,45 @@ help:
 verify-archive: $(PY)
 	$(PY) scripts/verify_archive.py
 ci: verify
+
+# WareMax is optional. The demo and receipt audit need only stock Python.
+D = .venv-dispatch/bin/python
+JOBS ?= 4
+.PHONY: dispatch-install dispatch-pilot dispatch-dev dispatch-grid dispatch-freeze dispatch-test \
+        dispatch-reproduce dispatch-events dispatch-report dispatch-replay dispatch-points \
+        dispatch-model dispatch-offline dispatch-check dispatch-browser dispatch-demo
+dispatch-install:
+	./scripts/dispatch_setup.sh
+$(D):
+	./scripts/dispatch_setup.sh
+dispatch-pilot: $(D)
+	$(D) -m dispatch.pilot
+dispatch-dev: $(D)
+	nice -n 10 $(D) -m dispatch dev --methods auction fixed4 reuse --replica -j $(JOBS)
+dispatch-grid: $(D)
+	nice -n 10 $(D) -m dispatch grid --replica -j $(JOBS)
+dispatch-freeze: $(D)
+	$(D) -m dispatch freeze
+dispatch-test: $(D)
+	nice -n 10 $(D) -m dispatch test -j $(JOBS)
+dispatch-reproduce: $(D)
+	nice -n 10 $(D) -m dispatch test --replica -j $(JOBS)
+dispatch-events: $(D)
+	nice -n 10 $(D) -m dispatch events
+dispatch-report: $(PY)
+	$(PY) -m dispatch report
+	$(PY) -m dispatch.publish
+dispatch-replay: $(D)
+	nice -n 10 $(D) -m dispatch replay -j $(JOBS)
+dispatch-points: $(D)
+	nice -n 10 $(D) -m dispatch points -j $(JOBS)
+dispatch-model: $(D)
+	$(D) -m dispatch.live --replica $(MODEL_OPT_IN)
+dispatch-offline: verify
+	$(PY) -m dispatch.verify
+dispatch-check: $(D)
+	$(D) -m unittest tests.test_dispatch -v
+	$(D) -m dispatch.verify --native
+dispatch-browser: $(PY)
+	$(PY) -m dispatch.browser
+dispatch-demo: demo

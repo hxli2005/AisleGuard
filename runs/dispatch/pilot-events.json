@@ -1,0 +1,34 @@
+[
+  {
+    "branch": "auction",
+    "stream": "9612ae06af6aede568e3531fad325a5784d2c8c9c319b412a2e455b722fe0d9d",
+    "orders": 127,
+    "assigned": 430,
+    "deferred": 8,
+    "dropped": 562,
+    "dropped_overrides": null,
+    "same_clock_rounds": 2,
+    "boundary_errors": 0,
+    "repeat_completion_events": 2,
+    "repeat_task_events": 3,
+    "unique_on": 99,
+    "unique_denominator": 122,
+    "unique_service": 0.8114754098360656
+  },
+  {
+    "branch": "slot26",
+    "stream": "9612ae06af6aede568e3531fad325a5784d2c8c9c319b412a2e455b722fe0d9d",
+    "orders": 127,
+    "assigned": 430,
+    "deferred": 0,
+    "dropped": 598,
+    "dropped_overrides": null,
+    "same_clock_rounds": 6,
+    "boundary_errors": 0,
+    "repeat_completion_events": 1,
+    "repeat_task_events": 2,
+    "unique_on": 98,
+    "unique_denominator": 121,
+    "unique_service": 0.8099173553719008
+  }
+]

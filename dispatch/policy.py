@@ -3,7 +3,18 @@
 import json
 import sys
 
-METHODS = ("margin", "review", "adaptive", "reserve", "mask", "onsite", "review4", "patient", "veto", "reuse")
+METHODS = (
+    "margin",
+    "review",
+    "adaptive",
+    "reserve",
+    "mask",
+    "onsite",
+    "review4",
+    "patient",
+    "veto",
+    "reuse",
+)
 MARGIN = 0.005  # half a percentage point, not a significance test
 
 
@@ -51,7 +62,11 @@ def decide(method, view, ask):
     for n in range(1, count + 1):
         scores, default, _ = ask([car], 1)
         delta.append(scores[0] - default)
-        if method in ("adaptive", "mask", "onsite", "patient", "veto", "reuse") and n in (2,4) and n < count:
+        if (
+            method in ("adaptive", "mask", "onsite", "patient", "veto", "reuse")
+            and n in (2, 4)
+            and n < count
+        ):
             # If two real cars can take the task, require four agreeing pairs.
             if method == "patient" and suggestion in top and n == 2 and min(delta) > MARGIN:
                 continue
@@ -61,7 +76,7 @@ def decide(method, view, ask):
                 return None, "early_stop"
         # A strict majority can no longer be reached, even if all remaining
         # pairs win. No possible early unanimous win after a non-positive pair.
-        if method in ("veto", "reuse") and n < count and 2*sum(d <= 0 for d in delta) >= count:
+        if method in ("veto", "reuse") and n < count and 2 * sum(d <= 0 for d in delta) >= count:
             return None, "majority_impossible"
     if sum(delta) > count * MARGIN and sum(d > 0 for d in delta) * 2 > count:
         return car, "confirmed"

@@ -18,8 +18,11 @@ def point(seed, group):
     k = 0
     while True:
         ctx = public(env, obs)
-        if (previous is None or ctx["sim_time_s"] != previous["sim_time_s"]
-                or ctx["task_id"] <= previous["task_id"]):
+        if (
+            previous is None
+            or ctx["sim_time_s"] != previous["sim_time_s"]
+            or ctx["task_id"] <= previous["task_id"]
+        ):
             reserved.clear()
         cars = ctx["candidates"]
         fast = min(cars, key=lambda c: c["est_travel_s"])
@@ -27,9 +30,13 @@ def point(seed, group):
         if group == "first":
             qualifies = fast != near
         else:
-            qualifies = (ctx["sim_time_s"] >= 240 and near["distance_m"] < fast["distance_m"]
-                         and near["est_travel_s"] > fast["est_travel_s"] and fast["est_travel_s"] < 5
-                         and reserved.isdisjoint([near["robot_id"], fast["robot_id"]]))
+            qualifies = (
+                ctx["sim_time_s"] >= 240
+                and near["distance_m"] < fast["distance_m"]
+                and near["est_travel_s"] > fast["est_travel_s"]
+                and fast["est_travel_s"] < 5
+                and reserved.isdisjoint([near["robot_id"], fast["robot_id"]])
+            )
         if qualifies:
             # Even with no remaining work, a busy car has a five-second penalty.
             if fast["est_travel_s"] >= 5:
@@ -57,32 +64,67 @@ reason 用一句简短中文给出可展示的依据或待解分歧，最多 100
 def request(ctx, history, remaining, mode):
     if mode not in MODES:
         raise ValueError(mode)
-    fields = ("sim_time_s", "task_id", "order_id", "due_s", "quantity", "pickup_node", "station",
-              "station_queue", "pending_tasks", "default", "nearest", "reserved")
+    fields = (
+        "sim_time_s",
+        "task_id",
+        "order_id",
+        "due_s",
+        "quantity",
+        "pickup_node",
+        "station",
+        "station_queue",
+        "pending_tasks",
+        "default",
+        "nearest",
+        "reserved",
+    )
     view = {k: ctx[k] for k in fields}
     view["order"] = next((o for o in ctx["open_orders"] if o["order_id"] == ctx["order_id"]), None)
-    view["columns"] = ["slot", "robot_id", "node", "distance_m", "speed_mps", "est_travel_s", "queue_len"]
+    view["columns"] = [
+        "slot",
+        "robot_id",
+        "node",
+        "distance_m",
+        "speed_mps",
+        "est_travel_s",
+        "queue_len",
+    ]
     view["cars"] = [[round(c[k], 4) for k in view["columns"]] for c in ctx["candidates"]]
-    state = dict(P=view, branches_left=remaining, actions_left=LIMIT-len(history))
+    state = {"P": view, "branches_left": remaining, "actions_left": LIMIT - len(history)}
     if mode == "history":
         return dict(state, history=history)
     compact = []
     for item in history:
         answer = item["result"]
         if "scores" in answer:
-            answer = dict(samples=item["action"]["samples"], default=answer["default"],
-                          delta=[(s, v - answer["default"]) for s, v in zip(item["action"]["slots"], answer["scores"])])
-        compact.append(dict(id=item["id"], result=answer))
+            answer = {
+                "samples": item["action"]["samples"],
+                "default": answer["default"],
+                "delta": [
+                    (s, v - answer["default"]) for s, v in zip(item["action"]["slots"], answer["scores"])
+                ],
+            }
+        compact.append({"id": item["id"], "result": answer})
     return dict(state, evidence=compact, unresolved=history[-1]["action"]["reason"] if history else None)
 
 
 def schema(n, history):
-    fields = dict(action=dict(type="string", enum=["read", "compare", "keep", "override"]),
-                  slots=dict(type="array", items=dict(type="integer", minimum=0, maximum=n-1)),
-                  samples=dict(type="integer", enum=[0, 1, 2, 4, 8]),
-                  evidence=dict(type="array", items=dict(type="string", enum=["P"]+[h["id"] for h in history])),
-                  reason=dict(type="string"))
-    return dict(type="object", properties=fields, required=list(fields), additionalProperties=False)
+    fields = {
+        "action": {"type": "string", "enum": ["read", "compare", "keep", "override"]},
+        "slots": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": n - 1}},
+        "samples": {"type": "integer", "enum": [0, 1, 2, 4, 8]},
+        "evidence": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["P"] + [h["id"] for h in history]},
+        },
+        "reason": {"type": "string"},
+    }
+    return {
+        "type": "object",
+        "properties": fields,
+        "required": list(fields),
+        "additionalProperties": False,
+    }
 
 
 def execute(action, ctx, history, trial):
@@ -93,21 +135,29 @@ def execute(action, ctx, history, trial):
     kind, slots, n = action["action"], action["slots"], action["samples"]
     ids = ["P"] + [h["id"] for h in history]
     refs = action["evidence"]
-    if (not isinstance(action["reason"], str) or not 0 < len(action["reason"].strip()) <= 100
-            or not isinstance(refs, list) or not refs or not all(x in ids for x in refs)
-            or type(n) is not int or not isinstance(slots, list)
-            or any(type(i) is not int or not 0 <= i < len(cars) for i in slots)
-            or len(set(slots)) != len(slots) or len(slots) > 8 or (kind != "compare" and n != 0)):
+    if (
+        not isinstance(action["reason"], str)
+        or not 0 < len(action["reason"].strip()) <= 100
+        or not isinstance(refs, list)
+        or not refs
+        or not all(x in ids for x in refs)
+        or type(n) is not int
+        or not isinstance(slots, list)
+        or any(type(i) is not int or not 0 <= i < len(cars) for i in slots)
+        or len(set(slots)) != len(slots)
+        or len(slots) > 8
+        or (kind != "compare" and n != 0)
+    ):
         raise ValueError("arguments")
     if kind == "keep" and not slots:
         return True, None
     if kind == "override" and len(slots) == 1 and slots[0] != ctx["default"]:
         return True, slots[0]
     if kind == "read" and slots:
-        return False, dict(cars=[cars[s] for s in slots], open_orders=ctx["open_orders"])
+        return False, {"cars": [cars[s] for s in slots], "open_orders": ctx["open_orders"]}
     if kind == "compare" and slots and n in (1, 2, 4, 8):
         scores, default, base = trial.compare(slots, n)
         if base != ctx["default"]:
             raise RuntimeError("unexpected auction recommendation")
-        return False, dict(scores=scores, default=default)
+        return False, {"scores": scores, "default": default}
     raise ValueError("action")
