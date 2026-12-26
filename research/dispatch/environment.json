@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-26T03:30:57.936241+00:00",
+  "os": "27.3.1",
+  "kernel": "27.3.0",
+  "arch": "arm64",
+  "cpu": "Apple M5",
+  "logical_cpus": 10,
+  "memory_bytes": 25769803776,
+  "python": "3.12.13",
+  "uv": "uv 0.11.11 (ed7b06001 2026-05-06 aarch64-apple-darwin)",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "build": "uv pip install --python .venv-dispatch/bin/python --no-build-isolation .cache/dispatch/waremax/crates/waremax-gym (maturin release, CARGO_BUILD_JOBS=5, unmodified Cargo.lock)",
+  "extensions": "94a49f6e5d417bc7a8e2b9e0ea18a6e1f9b4b869772ac76cb180c20052d1c1b3",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "gymnasium": "1.4.0",
+    "waremax-gym": "0.3.0",
+    "maturin": "1.17.1",
+    "cloudpickle": "3.1.3",
+    "typing-extensions": "4.16.0",
+    "farama-notifications": "0.0.6"
+  },
+  "processes": "Pilot 1, evaluation pools of 2 or 4 (at most 6 simulator workers combined). Separate policy process per custom episode. One serial CLI subject.",
+  "upstream": "91f61d78fabeaaf0fecad81b3af1d053a691293b",
+  "cargo_lock": "3358e405aa4f33d5da17d16ff12c58ce251955b2b01df1a85499793eaaf6aaf3",
+  "inputs": {
+    "python_lock": "77b5d3491db4fa3ecb752e92d4318eb195ec8c59a94990d10a9f6bd90fd47cbf",
+    "development_full_upstream": "ab3ebd9cd63322a90122c9bd40451c41fd4bd78a1d0b9d4bf4dd709c5065ba15",
+    "controls_subset": "48a9bae18ca6b40efd1f81ec3a2a73b21eee44468f50870149e81c74c922f82b",
+    "public": "72ee5eab06b9c53f6a2128bcd5ed3bea85ab906f8d0cf20c5f1e6f4d37be06af"
+  }
+}

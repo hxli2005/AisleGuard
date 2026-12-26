@@ -2,3 +2,4 @@
 data/sprp/*.txt -text -diff
 *.gz binary
 *.png binary
+data/dispatch/*.csv -text
