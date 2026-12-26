@@ -1,0 +1,223 @@
+AisleGuard / WareMax 0.3.0
+Verification finished 2026-12-26T04:27:34.741923+00:00
+Application revision 9d7c4b97969c703886b4967eca4372c3670a2d5c
+Original branch tip 77eac56996da75b1fe81e10de5b802d24f68f411
+Study source and data lock 660c027482ce571335dded112b0205551dc106258ded16f89fb8d1149ac09f00
+Local review ZIP reproduced identically in an isolated clone
+SHA256 9342922f3f9a09889f8202a967f71f6f568b34404d8e714bad16fc0e1bb6f8f6
+Loopback browser checks 51 / offline file checks 51
+See reports/dispatch/browser.json and reports/dispatch/legacy-browser.json.
+The ordinary Python environment skips two native tests. The simulation environment runs all 51.
+Paths below are redacted. No live-model calls were issued during these checks.
+
+[Application tests with optional environment]
+.venv-dispatch/bin/python -m unittest discover -v
+test_drift (tests.test_adapters.Public.test_drift) ... ok
+test_numeric (tests.test_adapters.Public.test_numeric) ... ok
+test_probe (tests.test_adapters.Public.test_probe) ... ok
+test_redaction (tests.test_adapters.Public.test_redaction) ... ok
+test_statistics (tests.test_adapters.Public.test_statistics) ... ok
+test_untrusted_business_text (tests.test_adapters.Public.test_untrusted_business_text) ... ok
+test_decisions (tests.test_dispatch.Dispatch.test_decisions) ... ok
+test_early_impossibility_is_conservative (tests.test_dispatch.Dispatch.test_early_impossibility_is_conservative) ... ok
+test_legal_and_budget (tests.test_dispatch.Dispatch.test_legal_and_budget) ... ok
+test_live_closed (tests.test_dispatch.Dispatch.test_live_closed) ... ok
+test_lucky_winner_is_kept_out (tests.test_dispatch.Dispatch.test_lucky_winner_is_kept_out) ... ok
+test_model_permission (tests.test_dispatch.Dispatch.test_model_permission) ... ok
+test_no_action_on_point_probe (tests.test_dispatch.Dispatch.test_no_action_on_point_probe) ... ok
+test_order_identity (tests.test_dispatch.Dispatch.test_order_identity) ... ok
+test_pairing_and_missing (tests.test_dispatch.Dispatch.test_pairing_and_missing) ... ok
+test_policy_boundary (tests.test_dispatch.Dispatch.test_policy_boundary) ... ok
+test_raw_native_pilot (tests.test_dispatch.Dispatch.test_raw_native_pilot) ... ok
+test_reject_foreign_split (tests.test_dispatch.Dispatch.test_reject_foreign_split) ... ok
+test_reuse_guard (tests.test_dispatch.Dispatch.test_reuse_guard) ... ok
+test_snapshot (tests.test_dispatch.Dispatch.test_snapshot) ... ok
+test_streams (tests.test_dispatch.Dispatch.test_streams) ... ok
+test_event_transport (tests.test_end_to_end.Loop.test_event_transport) ... ok
+test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 20:26:48] code 404, message Not Found
+127.0.0.1 - - [25/Dec/2026 20:26:48] "GET /research/freeze.json HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 20:26:48] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 20:26:48] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 20:26:48] "POST /run HTTP/1.1" 200 -
+ok
+test_crosscheck (tests.test_engine.Engine.test_crosscheck) ... ok
+test_event (tests.test_engine.Engine.test_event) ... ok
+test_limits (tests.test_engine.Engine.test_limits) ... ok
+test_prefixes_and_floor (tests.test_engine.Engine.test_prefixes_and_floor) ... ok
+test_routes (tests.test_engine.Engine.test_routes) ... ok
+test_all (tests.test_gold.Golden.test_all) ... ok
+test_worst_branch (tests.test_gold.Golden.test_worst_branch) ... ok
+test_envelope (tests.test_live.Billing.test_envelope) ... ok
+test_signals (tests.test_live.Billing.test_signals) ... ok
+test_timeout (tests.test_live.Billing.test_timeout) ... ok
+test_variants (tests.test_live.Billing.test_variants) ... ok
+test_acceptance (tests.test_live.Serial.test_acceptance) ... ok
+test_backoff_and_malformed (tests.test_live.Serial.test_backoff_and_malformed) ... ok
+test_continuity (tests.test_live.Serial.test_continuity) ... ok
+test_identity_change (tests.test_live.Serial.test_identity_change) ... ok
+test_interrupt (tests.test_live.Serial.test_interrupt) ... ok
+test_quota_midpair (tests.test_live.Serial.test_quota_midpair) ... ok
+test_stop_lock_and_cache (tests.test_live.Serial.test_stop_lock_and_cache) ... ok
+test_isolation_fails_closed (tests.test_live.Study.test_isolation_fails_closed) ... ok
+test_locked_protocol_on_independent_synthetic_fixture (tests.test_live.Study.test_locked_protocol_on_independent_synthetic_fixture) ... ok
+test_failure (tests.test_protocol.Protocol.test_failure) ... ok
+test_generation (tests.test_protocol.Protocol.test_generation) ... ok
+test_guard (tests.test_protocol.Protocol.test_guard) ... ok
+test_scope (tests.test_protocol.Protocol.test_scope) ... ok
+test_diva_estimates (tests.test_public_clients.Contracts.test_diva_estimates) ... ok
+test_industry_contract (tests.test_public_clients.Contracts.test_industry_contract) ... ok
+test_four (tests.test_stories.Stories.test_four) ... ok
+test_proof (tests.test_stories.Stories.test_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 2.585s
+
+OK
+.venv-dispatch/bin/python -m aisle.benchmark verify
+AG-1 verified 1920 question × track × rule records, 6734 unique decisions
+.venv-dispatch/bin/python -m aisle.audit audit
+Recomputed 9216 branch losses and 64 metric rows.
+Verified bundled public result digests, route costs, approval ordering and documentation links.
+.venv-dispatch/bin/python -m aisle.audit replay
+B3 reference 8 excess 26
+0 t=1 line → t=2 T completed 9 - 8 = 1
+1 t=1 line → t=2 T completed 9 - 8 = 1
+2 t=1 line → t=2 stock → t=3 escalate escalated 42 - 8 = 34
+3 t=1 line → t=2 stock → t=3 U completed 2 - 0 = 2
+dynamic2 reference 8 excess 0
+0 t=1 T completed 8 - 8 = 0
+1 t=1 T completed 8 - 8 = 0
+2 t=1 T completed 8 - 8 = 0
+3 t=1 T completed 8 - 0 = 8
+
+[Native and statistical validation]
+.venv-dispatch/bin/python -m unittest tests.test_dispatch -v
+test_decisions (tests.test_dispatch.Dispatch.test_decisions) ... ok
+test_early_impossibility_is_conservative (tests.test_dispatch.Dispatch.test_early_impossibility_is_conservative) ... ok
+test_legal_and_budget (tests.test_dispatch.Dispatch.test_legal_and_budget) ... ok
+test_live_closed (tests.test_dispatch.Dispatch.test_live_closed) ... ok
+test_lucky_winner_is_kept_out (tests.test_dispatch.Dispatch.test_lucky_winner_is_kept_out) ... ok
+test_model_permission (tests.test_dispatch.Dispatch.test_model_permission) ... ok
+test_no_action_on_point_probe (tests.test_dispatch.Dispatch.test_no_action_on_point_probe) ... ok
+test_order_identity (tests.test_dispatch.Dispatch.test_order_identity) ... ok
+test_pairing_and_missing (tests.test_dispatch.Dispatch.test_pairing_and_missing) ... ok
+test_policy_boundary (tests.test_dispatch.Dispatch.test_policy_boundary) ... ok
+test_raw_native_pilot (tests.test_dispatch.Dispatch.test_raw_native_pilot) ... ok
+test_reject_foreign_split (tests.test_dispatch.Dispatch.test_reject_foreign_split) ... ok
+test_reuse_guard (tests.test_dispatch.Dispatch.test_reuse_guard) ... ok
+test_snapshot (tests.test_dispatch.Dispatch.test_snapshot) ... ok
+test_streams (tests.test_dispatch.Dispatch.test_streams) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.613s
+
+OK
+.venv-dispatch/bin/python -m dispatch.verify --native
+38 matched points, 167 CLI actions and all evidence references verified
+1071 single-decision forks, sample selection, order IDs and paired draws verified
+512 complete native replays with matched offers, assignments and order streams
+540729 public actions replayed in Gym, plus 57558 controller checks from local sample logs
+主测 Peak 均值 **74.9590%**。相对固定四次 **+21.26 [+16.22, +26.31] 个百分点**，配对区间下界大于零，有明确领先证据。 512 verified rows
+Offline artefacts reproduced. No model calls or network needed.
+
+[Fresh local Git clone without cache, venv or Rust toolchain supplied]
+9d7c4b97969c703886b4967eca4372c3670a2d5c
+~/.local/bin/python3.12 -m venv --without-pip .venv
+.venv/bin/python -m unittest discover -v
+test_drift (tests.test_adapters.Public.test_drift) ... ok
+test_numeric (tests.test_adapters.Public.test_numeric) ... ok
+test_probe (tests.test_adapters.Public.test_probe) ... ok
+test_redaction (tests.test_adapters.Public.test_redaction) ... ok
+test_statistics (tests.test_adapters.Public.test_statistics) ... ok
+test_untrusted_business_text (tests.test_adapters.Public.test_untrusted_business_text) ... ok
+test_decisions (tests.test_dispatch.Dispatch.test_decisions) ... ok
+test_early_impossibility_is_conservative (tests.test_dispatch.Dispatch.test_early_impossibility_is_conservative) ... ok
+test_legal_and_budget (tests.test_dispatch.Dispatch.test_legal_and_budget) ... ok
+test_live_closed (tests.test_dispatch.Dispatch.test_live_closed) ... ok
+test_lucky_winner_is_kept_out (tests.test_dispatch.Dispatch.test_lucky_winner_is_kept_out) ... ok
+test_model_permission (tests.test_dispatch.Dispatch.test_model_permission) ... ok
+test_no_action_on_point_probe (tests.test_dispatch.Dispatch.test_no_action_on_point_probe) ... skipped 'optional simulator'
+test_order_identity (tests.test_dispatch.Dispatch.test_order_identity) ... ok
+test_pairing_and_missing (tests.test_dispatch.Dispatch.test_pairing_and_missing) ... ok
+test_policy_boundary (tests.test_dispatch.Dispatch.test_policy_boundary) ... ok
+test_raw_native_pilot (tests.test_dispatch.Dispatch.test_raw_native_pilot) ... ok
+test_reject_foreign_split (tests.test_dispatch.Dispatch.test_reject_foreign_split) ... ok
+test_reuse_guard (tests.test_dispatch.Dispatch.test_reuse_guard) ... ok
+test_snapshot (tests.test_dispatch.Dispatch.test_snapshot) ... skipped 'optional simulator'
+test_streams (tests.test_dispatch.Dispatch.test_streams) ... ok
+test_event_transport (tests.test_end_to_end.Loop.test_event_transport) ... ok
+test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 20:27:01] code 404, message Not Found
+127.0.0.1 - - [25/Dec/2026 20:27:01] "GET /research/freeze.json HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 20:27:01] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 20:27:01] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 20:27:01] "POST /run HTTP/1.1" 200 -
+ok
+test_crosscheck (tests.test_engine.Engine.test_crosscheck) ... ok
+test_event (tests.test_engine.Engine.test_event) ... ok
+test_limits (tests.test_engine.Engine.test_limits) ... ok
+test_prefixes_and_floor (tests.test_engine.Engine.test_prefixes_and_floor) ... ok
+test_routes (tests.test_engine.Engine.test_routes) ... ok
+test_all (tests.test_gold.Golden.test_all) ... ok
+test_worst_branch (tests.test_gold.Golden.test_worst_branch) ... ok
+test_envelope (tests.test_live.Billing.test_envelope) ... ok
+test_signals (tests.test_live.Billing.test_signals) ... ok
+test_timeout (tests.test_live.Billing.test_timeout) ... ok
+test_variants (tests.test_live.Billing.test_variants) ... ok
+test_acceptance (tests.test_live.Serial.test_acceptance) ... ok
+test_backoff_and_malformed (tests.test_live.Serial.test_backoff_and_malformed) ... ok
+test_continuity (tests.test_live.Serial.test_continuity) ... ok
+test_identity_change (tests.test_live.Serial.test_identity_change) ... ok
+test_interrupt (tests.test_live.Serial.test_interrupt) ... ok
+test_quota_midpair (tests.test_live.Serial.test_quota_midpair) ... ok
+test_stop_lock_and_cache (tests.test_live.Serial.test_stop_lock_and_cache) ... ok
+test_isolation_fails_closed (tests.test_live.Study.test_isolation_fails_closed) ... ok
+test_locked_protocol_on_independent_synthetic_fixture (tests.test_live.Study.test_locked_protocol_on_independent_synthetic_fixture) ... ok
+test_failure (tests.test_protocol.Protocol.test_failure) ... ok
+test_generation (tests.test_protocol.Protocol.test_generation) ... ok
+test_guard (tests.test_protocol.Protocol.test_guard) ... ok
+test_scope (tests.test_protocol.Protocol.test_scope) ... ok
+test_diva_estimates (tests.test_public_clients.Contracts.test_diva_estimates) ... ok
+test_industry_contract (tests.test_public_clients.Contracts.test_industry_contract) ... ok
+test_four (tests.test_stories.Stories.test_four) ... ok
+test_proof (tests.test_stories.Stories.test_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.978s
+
+OK (skipped=2)
+.venv/bin/python -m aisle.benchmark verify
+AG-1 verified 1920 question × track × rule records, 6734 unique decisions
+.venv/bin/python -m aisle.audit audit
+Recomputed 9216 branch losses and 64 metric rows.
+Verified bundled public result digests, route costs, approval ordering and documentation links.
+.venv/bin/python -m aisle.audit replay
+B3 reference 8 excess 26
+0 t=1 line → t=2 T completed 9 - 8 = 1
+1 t=1 line → t=2 T completed 9 - 8 = 1
+2 t=1 line → t=2 stock → t=3 escalate escalated 42 - 8 = 34
+3 t=1 line → t=2 stock → t=3 U completed 2 - 0 = 2
+dynamic2 reference 8 excess 0
+0 t=1 T completed 8 - 8 = 0
+1 t=1 T completed 8 - 8 = 0
+2 t=1 T completed 8 - 8 = 0
+3 t=1 T completed 8 - 0 = 8
+.venv/bin/python -m dispatch.verify
+38 matched points, 167 CLI actions and all evidence references verified
+1071 single-decision forks, sample selection, order IDs and paired draws verified
+主测 Peak 均值 **74.9590%**。相对固定四次 **+21.26 [+16.22, +26.31] 个百分点**，配对区间下界大于零，有明确领先证据。 512 verified rows
+Offline artefacts reproduced. No model calls or network needed.
+.venv/bin/python scripts/verify_archive.py
+running ('make', 'setup')
+running ('.venv/bin/python', '--version')
+running ('make', 'gold')
+running ('make', 'verify')
+running ('make', 'bench-offline')
+running ('make', 'report')
+running ('make', 'replay')
+running ('make', 'status')
+running ('make', 'preview')
+Clean archive passed. 9d7c4b97969c703886b4967eca4372c3670a2d5c
+.venv/bin/python scripts/review_bundle.py
+主测 Peak 均值 **74.9590%**。相对固定四次 **+21.26 [+16.22, +26.31] 个百分点**，配对区间下界大于零，有明确领先证据。 512 verified rows
+All archived files, control tables, scores and model commitments verified.
+956 files 9342922f3f9a09889f8202a967f71f6f568b34404d8e714bad16fc0e1bb6f8f6 output/review/AisleGuard-WareMax.zip
