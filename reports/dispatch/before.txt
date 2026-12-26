@@ -1,0 +1,63 @@
+.venv/bin/python -m unittest discover -v
+test_drift (tests.test_adapters.Public.test_drift) ... ok
+test_numeric (tests.test_adapters.Public.test_numeric) ... ok
+test_probe (tests.test_adapters.Public.test_probe) ... ok
+test_redaction (tests.test_adapters.Public.test_redaction) ... ok
+test_statistics (tests.test_adapters.Public.test_statistics) ... ok
+test_untrusted_business_text (tests.test_adapters.Public.test_untrusted_business_text) ... ok
+test_event_transport (tests.test_end_to_end.Loop.test_event_transport) ... ok
+test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 19:14:24] code 404, message Not Found
+127.0.0.1 - - [25/Dec/2026 19:14:24] "GET /research/freeze.json HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 19:14:24] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 19:14:24] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 19:14:24] "POST /run HTTP/1.1" 200 -
+ok
+test_crosscheck (tests.test_engine.Engine.test_crosscheck) ... ok
+test_event (tests.test_engine.Engine.test_event) ... ok
+test_limits (tests.test_engine.Engine.test_limits) ... ok
+test_prefixes_and_floor (tests.test_engine.Engine.test_prefixes_and_floor) ... ok
+test_routes (tests.test_engine.Engine.test_routes) ... ok
+test_all (tests.test_gold.Golden.test_all) ... ok
+test_worst_branch (tests.test_gold.Golden.test_worst_branch) ... ok
+test_envelope (tests.test_live.Billing.test_envelope) ... ok
+test_signals (tests.test_live.Billing.test_signals) ... ok
+test_timeout (tests.test_live.Billing.test_timeout) ... ok
+test_variants (tests.test_live.Billing.test_variants) ... ok
+test_acceptance (tests.test_live.Serial.test_acceptance) ... ok
+test_backoff_and_malformed (tests.test_live.Serial.test_backoff_and_malformed) ... ok
+test_continuity (tests.test_live.Serial.test_continuity) ... ok
+test_identity_change (tests.test_live.Serial.test_identity_change) ... ok
+test_interrupt (tests.test_live.Serial.test_interrupt) ... ok
+test_quota_midpair (tests.test_live.Serial.test_quota_midpair) ... ok
+test_stop_lock_and_cache (tests.test_live.Serial.test_stop_lock_and_cache) ... ok
+test_isolation_fails_closed (tests.test_live.Study.test_isolation_fails_closed) ... ok
+test_locked_protocol_on_independent_synthetic_fixture (tests.test_live.Study.test_locked_protocol_on_independent_synthetic_fixture) ... ok
+test_failure (tests.test_protocol.Protocol.test_failure) ... ok
+test_generation (tests.test_protocol.Protocol.test_generation) ... ok
+test_guard (tests.test_protocol.Protocol.test_guard) ... ok
+test_scope (tests.test_protocol.Protocol.test_scope) ... ok
+test_diva_estimates (tests.test_public_clients.Contracts.test_diva_estimates) ... ok
+test_industry_contract (tests.test_public_clients.Contracts.test_industry_contract) ... ok
+test_four (tests.test_stories.Stories.test_four) ... ok
+test_proof (tests.test_stories.Stories.test_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 1.979s
+
+OK
+.venv/bin/python -m aisle.benchmark verify
+AG-1 verified 1920 question × track × rule records, 6734 unique decisions
+.venv/bin/python -m aisle.audit audit
+Recomputed 9216 branch losses and 64 metric rows.
+Verified bundled public result digests, route costs, approval ordering and documentation links.
+.venv/bin/python -m aisle.audit replay
+B3 reference 8 excess 26
+0 t=1 line → t=2 T completed 9 - 8 = 1
+1 t=1 line → t=2 T completed 9 - 8 = 1
+2 t=1 line → t=2 stock → t=3 escalate escalated 42 - 8 = 34
+3 t=1 line → t=2 stock → t=3 U completed 2 - 0 = 2
+dynamic2 reference 8 excess 0
+0 t=1 T completed 8 - 8 = 0
+1 t=1 T completed 8 - 8 = 0
+2 t=1 T completed 8 - 8 = 0
+3 t=1 T completed 8 - 0 = 8
