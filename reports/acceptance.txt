@@ -1,4 +1,4 @@
-Clean git archive cf13690635e114ac9700e01e40e2843ecf0bf50f
+Clean git archive 771efa2d70e279d1d46113dd050ac85daf0bfb95
 Local CLI checks, no model provider.
 $ make setup
 ~/.local/bin/python3.12 -m venv --without-pip .venv
@@ -21,11 +21,11 @@ test_redaction (tests.test_adapters.Public.test_redaction) ... ok
 test_statistics (tests.test_adapters.Public.test_statistics) ... ok
 test_untrusted_business_text (tests.test_adapters.Public.test_untrusted_business_text) ... ok
 test_event_transport (tests.test_end_to_end.Loop.test_event_transport) ... ok
-test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 10:04:47] code 404, message Not Found
-127.0.0.1 - - [25/Dec/2026 10:04:47] "GET /research/freeze.json HTTP/1.1" 404 -
-127.0.0.1 - - [25/Dec/2026 10:04:47] "POST /run HTTP/1.1" 200 -
-127.0.0.1 - - [25/Dec/2026 10:04:47] "POST /run HTTP/1.1" 200 -
-127.0.0.1 - - [25/Dec/2026 10:04:47] "POST /run HTTP/1.1" 200 -
+test_from_http_to_replay (tests.test_end_to_end.Loop.test_from_http_to_replay) ... 127.0.0.1 - - [25/Dec/2026 18:38:10] code 404, message Not Found
+127.0.0.1 - - [25/Dec/2026 18:38:10] "GET /research/freeze.json HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 18:38:10] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 18:38:10] "POST /run HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 18:38:10] "POST /run HTTP/1.1" 200 -
 ok
 test_crosscheck (tests.test_engine.Engine.test_crosscheck) ... ok
 test_event (tests.test_engine.Engine.test_event) ... ok
@@ -57,7 +57,7 @@ test_four (tests.test_stories.Stories.test_four) ... ok
 test_proof (tests.test_stories.Stories.test_proof) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 1.927s
+Ran 36 tests in 1.966s
 
 OK
 .venv/bin/python -m aisle.benchmark verify
@@ -131,6 +131,7 @@ $ make status
     "paid_api_usd": 0
   },
   "project": {
+    "auth": "ChatGPT",
     "best": "B0",
     "calls": 0,
     "candidate": {
@@ -174,6 +175,7 @@ $ make status
         "worlds": 150
       }
     },
+    "cli": "0.177.3",
     "next": "在费用边界核实后执行受监测试跑。正式盲测另需可信工具隔离。",
     "note": "36 项自动化测试和 34 项真实浏览器检查通过。可先打开 [三策略回放](reports/replay.html)。冻结集 48 题，静态两步、动态两步、完整规则的平均额外后悔分别为 0.958、0.250、0。额外扣费保障未核实，没有启动受测 Codex。",
     "offline": {
@@ -186,6 +188,8 @@ $ make status
       "tracks": 2,
       "world_paths": 9216
     },
+    "overage_guarantee": "not established",
+    "paid_api_usd": 0,
     "phase": "Offline accepted / CLI billing_blocked",
     "protocol": "4c95533ba2d929b734cadb77888231d43dc0fe5e847e7c7702ea78964e9dfbe1",
     "public": {
@@ -199,9 +203,11 @@ $ make status
       },
       "sprp": 2
     },
+    "real_model": "not run",
+    "resume": "AISLEGUARD_NO_OVERAGE_CONFIRMED=yes make resume",
     "status": "billing_blocked",
-    "tested_git": "ca44631",
-    "updated": "2026-12-25T18:04:46+00:00",
+    "tested_git": "cf13690635e114ac9700e01e40e2843ecf0bf50f",
+    "updated": "2026-12-25T18:05:18+00:00",
     "validation": "research/selection.json"
   }
 }
