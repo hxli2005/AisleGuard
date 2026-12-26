@@ -2,13 +2,15 @@
 
 **基于证据的仓储运营决策智能体**　出库前多查一分钟，可能让最后一条可靠路径来不及执行。
 
-[双击即看的离线回放](reports/replay.html) · [打开本地工作台](http://127.0.0.1:8765/) · [15 分钟速读](docs/learn.md) · [实验报告](reports/latest.md) · [运行状态](STATUS.md) · [English](docs/english.md)
+[一分钟回放截图](output/playwright/replay.png) · [下载离线回放](https://github.com/hxli2005/AisleGuard/raw/refs/heads/main/reports/replay.html) · [15 分钟速读](docs/learn.md) · [实验报告](reports/latest.md) · [运行状态](STATUS.md) · [English](docs/english.md)
 
 ```bash
+git clone https://github.com/hxli2005/AisleGuard.git
+cd AisleGuard
 make demo
 ```
 
-在仓库根目录运行，需 Python 3.11 或 3.12 和 make。首次自动创建局部环境，无需下载包或登录。浏览器打开终端打印的地址。没有 make 时，使用 `python3.12 -m aisle.server`。只监听回环地址，按 Ctrl+C 结束。端口占用时用 `make demo PORT=8766`。
+需 Python 3.11 或 3.12 和 make。已有本地副本时，在仓库根目录运行 `make demo` 即可。首次自动创建局部环境，无需下载包或登录。在浏览器中打开终端打印的地址，默认是 `http://127.0.0.1:8765/`。也可以直接下载 [replay.html](reports/replay.html)，用浏览器打开单文件回放。没有 make 时，使用 `python3.12 -m aisle.server`。只监听回环地址，按 Ctrl+C 结束。端口占用时用 `make demo PORT=8766`。
 
 **用一分钟看懂停止决策。** 保留默认世界 XY=10，点三次「单步」。先确认库存，再发现工位不可用，刚好留出 8 分钟走人工。把时限从 10 拖到 9，第一步变成直接走人工。此时选 B3 再走两步，看看错误地冻结调查时钟会丢掉什么。改变设置会新建运行，原分支可在「运行设置」找回。
 
@@ -72,5 +74,7 @@ flowchart LR
 | `make status`、`make cost`、`make preview` | 无推理检查账本及候选顺序 |
 | `make preflight` | 官方登录和只读额度检查，无推理 |
 | `make autopilot`、`make stop`、`make resume` | 单独的订阅实验，停止标记跨进程保留。先读[费用与隔离](docs/architecture.md#费用与隔离) |
+
+原始本地日志沿用发布前的提交号。公开历史已移除个人任务书与订阅用量记录，评测代码和样本保持一致。可查看 [AG-1 冻结提交](https://github.com/hxli2005/AisleGuard/commit/71014eb752f579a9e237751aa5a054357efa1892) 与[发布快照](https://github.com/hxli2005/AisleGuard/commit/0cd88f97c8356165c61b344532672ab696bbcc97)。
 
 项目是教学与研究模拟，未接入任何企业内部系统，无生产数据、真实成本节省或企业背书。没有为项目代选公开发行许可证。

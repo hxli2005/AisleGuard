@@ -4,7 +4,7 @@
 
 下一步是在费用条件核实后做受监测试跑。正式盲测另需可信工具隔离。
 
-[干净归档验收](reports/acceptance.txt) · 稳定代码 cf13690 · [浏览器证据](reports/browser.json) · [15 分钟速读](docs/learn.md) · [面试和简历](docs/interview.md)
+[干净归档验收](reports/acceptance.txt) · [公开代码快照](https://github.com/hxli2005/AisleGuard/commit/0cd88f97c8356165c61b344532672ab696bbcc97) · [浏览器证据](reports/browser.json) · [15 分钟速读](docs/learn.md) · [面试和简历](docs/interview.md)
 
 研究结果保留了被淘汰的静态前瞻、三前提失败、两版公开解析器和三版工业流程策略。没有部署、投榜或真实业务操作。可选 InventoryBench 未启动。
 
