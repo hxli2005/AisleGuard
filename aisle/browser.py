@@ -37,7 +37,7 @@ def main():
         return result.stdout
 
     try:
-        cli("open", f"http://127.0.0.1:{server.server_port}/")
+        cli("open", f"http://127.0.0.1:{server.server_port}/index.html")
         result = cli("run-code", "--filename=tests/browser.js")
         payload = json.loads(re.search(r"### Result\s*(\{.*\})", result)[1])
         if payload["status"] != "browser_pass":

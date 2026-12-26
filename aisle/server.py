@@ -3,6 +3,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
+import errno
 import json
 from .domain import dump
 from .storage import load
@@ -42,13 +43,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        path = "/index.html" if self.path == "/" else self.path
-        if path == "/replay.html":
-            data = Path("reports/replay.html").read_bytes()
+        path = self.path
+        if path in ("/", "/replay.html"):
+            source = "reports/dispatch/demo.html" if path == "/" else "reports/replay.html"
+            data = Path(source).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
             return
@@ -91,8 +94,11 @@ if __name__ == "__main__":
     args = p.parse_args()
     try:
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    except OSError:
-        p.error("端口不可用，尝试 python -m aisle.server --port 8766")
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        print(f"端口 {args.port} 已占用，已自动选择空闲端口。", flush=True)
     print(f"AisleGuard http://127.0.0.1:{server.server_port}/", flush=True)
     try:
         server.serve_forever()

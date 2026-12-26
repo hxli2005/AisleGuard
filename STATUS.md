@@ -1,15 +1,14 @@
-# AisleGuard · Offline accepted / CLI billing_blocked
+# AisleGuard · 本地验收
 
-36 项自动化测试和 34 项真实浏览器检查通过。可先打开 [三策略回放](reports/replay.html)。冻结集 48 题，静态两步、动态两步、完整规则的平均额外后悔分别为 0.958、0.250、0。额外扣费保障未核实，没有启动受测 Codex。
+2026-12-26 UTC，本轮基于公开提交 c4b8078 整理，未向第三方投榜或发 PR。旧 AG-1 见 [AG-1.md](AG-1.md)。
 
-下一步是在费用条件核实后做受监测试跑。正式盲测另需可信工具隔离。
+| 项目 | 状态 | 证据 |
+|---|---|---|
+| 原项目 | 基线 36 项自动测试通过，冻结记录 1,920 条、分支 9,216 条复核通过 | [开工前记录](reports/dispatch/before.txt) |
+| 开发与冻结 | 272 行，决策逻辑 `merge`，[公开冻结提交](https://github.com/hxli2005/AisleGuard/commit/44529f3d7ef96b514cec2ae21dc141be8402d866) | [开发矩阵](reports/dispatch/development.csv) · [锁](research/dispatch/freeze.json) |
+| 公开评测 | 240/240 班，180/180 对照一致，Peak 74.9590%，Tight 90.0088% | [逐班结果](reports/dispatch/episodes.csv) · [配对区间](reports/dispatch/effects.csv) |
+| 补充模型 | 38 个点，167 次调用，72 个有效决定、4 个校验拒绝。无明确正贡献 | [独立实验](reports/dispatch/model.md) |
+| 演示 | 本地与断网各 51 项浏览器检查通过，旧界面另 34 项 | [演示](reports/dispatch/demo.html) · [浏览器验收](reports/dispatch/browser.json) |
+| 独立复现 | 空缓存安装后，12 个开发班次的动作与非时间指标全部匹配 | [重建记录](reports/dispatch/clean-install.txt) |
 
-[干净归档验收](reports/acceptance.txt) · [公开代码快照](https://github.com/hxli2005/AisleGuard/commit/0cd88f97c8356165c61b344532672ab696bbcc97) · [浏览器证据](reports/browser.json) · [15 分钟速读](docs/learn.md) · [面试和简历](docs/interview.md)
-
-研究结果保留了被淘汰的静态前瞻、三前提失败、两版公开解析器和三版工业流程策略。没有部署、投榜或真实业务操作。可选 InventoryBench 未启动。
-
-- 最近更新 2026-12-25T18:04:46+00:00
-- 运行状态 billing_blocked，项目模型请求 0，额外支出预算 0 USD
-- 演示 `make demo`，检查 `make verify`，报告 `make report`
-- 仅在账户持有人核实无任何额外抵扣渠道后主动执行 `AISLEGUARD_NO_OVERAGE_CONFIRMED=yes make resume`
-- [实验报告](reports/latest.md) · [版本记录](research/decisions.jsonl) · [账本](runs/manifest.json)
+开机演示只用 `make demo`。本地核验 `make dispatch-offline`。核验器不调用模型。没有待续正式班次或未决发送。已知局限包括单一布局、公开测试种子、模拟器重复完成事件和模型读取上限提示不清。新一轮如要改派单规则，应另定未参与本轮分析的测试集。

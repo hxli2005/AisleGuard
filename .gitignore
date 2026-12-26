@@ -15,3 +15,6 @@ runs/STOP
 output/playwright/*.log
 output/playwright/*.yml
 /tmp/
+
+# Rebuild the local distribution with make dispatch-bundle.
+output/review/

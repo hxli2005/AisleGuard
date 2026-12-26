@@ -10,6 +10,6 @@
 在仓库根目录用以下命令读任意一份压缩记录。首个例子只看前三次动作。
 
 ```bash
-python3.12 -c 'from dispatch.bench import *; print(load(receipt("dev","reuse","Peak",2000))["trace"][:3])'
+python3.12 -c 'from dispatch.bench import *; print(load(receipt("dev","merge","Peak",2000))["trace"][:3])'
 cat runs/dispatch/pilot-events.json
 ```

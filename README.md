@@ -1,8 +1,8 @@
-# AisleGuard — An Evidence-Driven AI Agent for Warehouse Decision-Making
+# AisleGuard · 高峰期机器人派单
 
-**基于证据的仓储运营决策智能体**　出库前多查一分钟，可能让最后一条可靠路径来不及执行。
+**一次改派让眼前这单早了 2 秒，却让整班少了 3 单按时完成。** 从这笔真实模拟订单开始，先选车，再看系统如何判断，最后揭晓原快照的两种结局。
 
-[一分钟回放截图](output/playwright/replay.png) · [下载离线回放](https://github.com/hxli2005/AisleGuard/raw/refs/heads/main/reports/replay.html) · [15 分钟速读](docs/learn.md) · [实验报告](reports/latest.md) · [运行状态](STATUS.md) · [English](docs/english.md)
+[下载单文件演示](https://github.com/hxli2005/AisleGuard/raw/refs/heads/main/reports/dispatch/demo.html) · [查看截图](output/playwright/dispatch.png) · [一页图解](output/pdf/AisleGuard-one-page.pdf) · [15 分钟学习](docs/dispatch/learn.md) · [实测报告](reports/dispatch/results.md) · [模型独立实验](reports/dispatch/model.md) · [English](docs/dispatch/abstract.md)
 
 ```bash
 git clone https://github.com/hxli2005/AisleGuard.git
@@ -10,71 +10,54 @@ cd AisleGuard
 make demo
 ```
 
-需 Python 3.11 或 3.12 和 make。已有本地副本时，在仓库根目录运行 `make demo` 即可。首次自动创建局部环境，无需下载包或登录。在浏览器中打开终端打印的地址，默认是 `http://127.0.0.1:8765/`。也可以直接下载 [replay.html](reports/replay.html)，用浏览器打开单文件回放。没有 make 时，使用 `python3.12 -m aisle.server`。只监听回环地址，按 Ctrl+C 结束。端口占用时用 `make demo PORT=8766`。
+已有本地副本时只需运行 `make demo`。打开终端打印的本地地址。只用 Python 3.11/3.12 和 make，不需要 Rust、模型登录或网络。端口占用时自动换一个。「原理实验」保留上一轮的四个交互案例。下载本仓库中的 HTML 后也可直接离线打开。
 
-**用一分钟看懂停止决策。** 保留默认世界 XY=10，点三次「单步」。先确认库存，再发现工位不可用，刚好留出 8 分钟走人工。把时限从 10 拖到 9，第一步变成直接走人工。此时选 B3 再走两步，看看错误地冻结调查时钟会丢掉什么。改变设置会新建运行，原分支可在「运行设置」找回。
+![可切换三维示意和原始节点的仓内复盘](output/playwright/dispatch.png)
 
-![实测工作台 · 合成散存仓，维修封道路线由图搜索得到](output/playwright/route.png)
+## 它究竟改变什么
 
-## 能审计哪些决定
+仓库给出默认派单建议。AisleGuard 只决定当前拣货任务交给哪台车。订单生成、路径、工作站、优先级、交通与计分均由 [WareMax v0.3.0](https://github.com/darg-labs/waremax/tree/91f61d78fabeaaf0fecad81b3af1d053a691293b) 负责。
 
-| 演示 | 操作 | 现场核对 |
-|---|---|---|
-| [查证时机](output/playwright/gold.png) | 改时限、费用、世界或优化目标 | 最坏后悔 2 与 10 的翻转，复盘全部四个世界 |
-| 维修封道 | 点 A10 与 A11，再看补货回执 | 行走距离、不可达货位、替代路线。可选两个真实 SPRP-SS 算例 |
-| [证据失效](output/playwright/compact.png) | 单步后依次注入备注、占用、撤权 | 主货位、备用批次、隔离批次。点证据可见采样时刻与来源 |
-| 异常上报 | 查看完成窗口，确认建议并导出 Markdown | 截止 4 分钟时请求延后 3 分钟，仍需主管批准 |
+1. **筛选。** 按预计取货时间看前 8 台车，保留默认委托。用两组重采样的未来挑出一台有希望的车。
+2. **独立复核。** 换新样本，只比较这台车和默认建议。每组内两边接到相同的订单。
+3. **停止。** 两对差值都高于 0.5 个百分点就改派，都未过线就保留。结果有分歧才继续，最多 8 对。预算不足或到上限时按均值和严格多数收尾。
 
-工作台运行可复现的单策略规则。选择「查看 Agent 输入」对照观察者真值。回放使用内存中的回执，导入 JSON 时在本机重建并核对。实时模型只通过独立 CLI，网页没有可触发推理的端点。「运行设置」可只读观察终端试跑，当前没有真实模型回执。
+[策略入口](dispatch/policy.py#L22) · [预算和抽样](dispatch/adapter.py) · [逐班评测](dispatch/bench.py#L53) · [事后回放](dispatch/replay.py)
 
-## 实验给出的回答
+## 同一决策上限下，高峰服务水平提高 21.26 个百分点
 
-**Knowing When to Stop: Cost-Aware Information Acquisition for AI Agents in Dynamic Environments**
+冻结前只用 2000–2009 选策略，公开测试为 1000–1029。每班先算按时完成数 ÷（已完成数 + 逾期未完成数），再等权平均。表中最后一列为对固定四次的双侧配对 95% t 区间。
 
-[自建 AG-1](docs/benchmark.md) 共 60 个母场景、120 道反事实题，结构化和受控自然语言各呈现一次。冻结测试 24 组 48 题，每题展开全部支持世界。静态两步平均额外后悔 0.958，动态两步 0.250，配对差 −0.708，95% 母场景重采样区间 [−1.458, −0.083]。平均业务查询费也从 1.146 增到 1.323。完整规则规划器 B0 达到参考界。仅由这些实验，无法证明 LLM 带来增益。
+| 模拟场景 | 最近车 | 默认 auction | 上游固定四次 | AisleGuard | 差值与区间，百分点 |
+|---|---:|---:|---:|---:|---:|
+| 高峰 Peak | 36.84% | 49.67% | 53.69% | **74.96%** | +21.26 [16.22, 26.31] |
+| 较低负荷 Tight | 69.78% | 75.49% | 84.80% | **90.01%** | +5.21 [3.55, 6.87] |
 
-| 来源 | 已验证 | 使用边界 |
-|---|---|---|
-| [冻结轨迹](runs/AG-1) | 8 个规则 × 两轨 × 120 题，1,920 条可复盘记录 | 同题不同呈现与世界不能增加独立样本数 |
-| [DIVA](runs/public/diva-test-d6.json) | 四个规划深度各 800 条正式公开轨迹，原评分器 | 公开数值文本解析与贝叶斯规划，没有模型抽取 |
-| [Faraday](runs/public/faraday.json) | v0.8.0 四类八题，公开迭代 6/8 → 6/8 → 8/8 严格成功 | 同一公开开发子集，不能外推到 249 项或实际运营 |
-| [SPRP-SS](runs/public/sprp.json) | 两个原始单区块案例路线 32、52，与上游结果一致 | 计量为距离，封道、时间和费用为合成扩展 |
-| [Codex CLI](aisle/autopilot.py) | 结构化动作、费用停机、中断恢复和协议测试 | 项目真实模型调用 0 次。账户超额保护未核实，正式盲测隔离也未获证明 |
+- Peak 对固定四次 29 胜 1 负，班次 1003 落后 4.09 个百分点。模拟分支从 559,532 降至 431,784，总量少 22.83%，有 5 班用了更多分支。两者单点上限相同，整班实际开销不同。本机每班平均 42.38 秒，固定四次 105.33 秒，默认规则 0.25 秒。
+- 按原生事件去重、再限定四种策略只比较同一批已到期的订单，高峰差仍为 +22.05 个百分点。此项为事后复核。Tight 的平均吞吐比固定四次少 3.17 单/小时。
+- **整班成绩不依赖大模型。** 受测模型另做了 167 次真实 CLI 调用，38 个点按 20 班汇总。相对默认的完整历史版为 -0.93、证据摘要版为 -0.96 个百分点，区间都跨零。4 次超限读取未提交，保留原始回执。
+- 截至 2026-12-26，这是在指定版本与信息边界下，超过[上游公开可复现基线](https://github.com/darg-labs/waremax/blob/91f61d78fabeaaf0fecad81b3af1d053a691293b/docs/baselines.md)的本机结果。没有官方排名、第三方盲测或真实仓库数据。预设写 15×15，实测内联构图为 5×5。商业背景和研究出处见[比较边界](research/dispatch/related.md)。
 
-![冻结集的查询费用与平均额外后悔](reports/frontier.svg)
-
-## 一个决策循环
-
-```mermaid
-flowchart LR
-  W[隐藏世界与事件] --> T[受限工具和原子提交]
-  T -->|局部回执| S[公开时钟与证据]
-  S -->|序列化| A[单个决策策略]
-  A -->|一次只提一个动作| T
-  T --> L[轨迹]
-  L --> U[本地复盘与导出]
-  W --> J[独立参考与判分]
-  L --> J
-  J --> R[研究报告]
-```
-
-[从需求走读源码](docs/architecture.md) · [手算、评分与防泄漏](docs/benchmark.md) · [公开资料与授权](docs/sources.md) · [面试和双语简历](docs/interview.md)
+[30 对分数](reports/dispatch/pairs.csv) · [180 条对照核验](reports/dispatch/control-check.csv) · [正式回执](runs/dispatch/test) · [272 条开发回执](runs/dispatch/dev) · [冻结文件](research/dispatch/freeze.json) · [1,071 次单点回放](reports/dispatch/forks.csv)
 
 ## 复现
 
-| 命令 | 作用 |
+| 目的 | 命令 |
 |---|---|
-| `make setup`、`make gold`、`make test` | 创建项目环境、穷举 74 树、快速测试 |
-| `make verify` | 测试、冻结校验、逐世界重放、9,216 条分支复算、公开结果与文档链接检查 |
-| `make bench-offline` | 依据清单补齐缺失的规则评测单元，已有完整记录只校验重放 |
-| `make report`、`make replay` | 从记录重建 [报告](reports/latest.md) 与三幅图，重放一次真实策略失败及修复 |
-| `make verify-archive` | 对本地 Git HEAD 建立临时干净副本，验证离线启动与报告哈希，保存[完整验收记录](reports/acceptance.txt) |
-| `make browser` | Chrome 实测三种布局，需 Node 与首次 npm 联网。结果见 [browser.json](reports/browser.json) |
-| `make upstream` 后 `make sprp faraday diva` | 可选。安装局部 NumPy 并核验锁定上游，再用原评分器运行，需网络、uv、curl |
-| `make status`、`make cost`、`make preview` | 无推理检查账本及候选顺序 |
-| `make preflight` | 官方登录和只读额度检查，无推理 |
-| `make autopilot`、`make stop`、`make resume` | 单独的订阅实验，停止标记跨进程保留。先读[费用与隔离](docs/architecture.md#费用与隔离) |
+| 离线核对，包含旧项目 | `make dispatch-offline` |
+| 安装上游并小跑 | `make dispatch-install` 后 `make dispatch-dev` |
+| 核对冻结与正式单元，断点补缺 | `make dispatch-freeze dispatch-test` |
+| 在独立目录重新模拟公开班次 | `make dispatch-reproduce JOBS=5` |
+| 重建统计表、配对区间和离线页 | `make dispatch-report` |
+| 核查原生事件、动作与抽样证据 | `make dispatch-check` |
+| 验收桌面、手机与断网文件 | `make dispatch-browser` |
 
-原始本地日志沿用发布前的提交号。公开历史已移除个人任务书与订阅用量记录，评测代码和样本保持一致。可查看 [AG-1 冻结提交](https://github.com/hxli2005/AisleGuard/commit/71014eb752f579a9e237751aa5a054357efa1892) 与[发布快照](https://github.com/hxli2005/AisleGuard/commit/0cd88f97c8356165c61b344532672ab696bbcc97)。
+[完整操作与费用边界](docs/dispatch/reproduce.md) · [开发日志及淘汰方案](research/dispatch/development.md) · [60 秒讲稿与面试追问](docs/dispatch/interview.md) · [未发送的 #48 回复](docs/dispatch/issue-48-draft.md) · [运行状态](STATUS.md)
 
-项目是教学与研究模拟，未接入任何企业内部系统，无生产数据、真实成本节省或企业背书。没有为项目代选公开发行许可证。
+## 评审副本
+
+`make dispatch-bundle` 生成本地 `output/review/AisleGuard-WareMax.zip`。它只含复核所需代码、逐班数据、模型动作回执、离线演示和教学材料。生成后自动解压并重算。没有凭据、实时模型执行器或外部发布步骤。完整仓库保留原服务与可选的新实验入口。
+
+## 原理实验
+
+[上轮 AG-1 项目说明](AG-1.md)保留查证时机、维修封道、证据失效和异常上报。原冻结文件、规则、原始成绩与默认预算保护独立保留。[原三策略回放](reports/replay.html)可以单独打开。

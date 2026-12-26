@@ -42,8 +42,8 @@ faraday: $(PY)
 sprp: $(PY)
 	$(PY) -m aisle.audit sprp
 help:
-	@echo 'Offline • setup demo gold test verify bench-offline report replay status preview cost'
-	@echo 'Optional public downloads • upstream (curl, uv), browser (npm, Chrome)'
+	@echo 'Offline • setup demo dispatch-offline dispatch-report dispatch-bundle gold test verify bench-offline report replay status preview cost'
+	@echo 'Optional experiments • dispatch-install dispatch-dev dispatch-grid dispatch-freeze dispatch-test dispatch-reproduce dispatch-check dispatch-browser'
 	@echo 'Pinned public evaluations • sprp diva faraday'
 	@echo 'Subscription • preflight (read only), autopilot resume stop'
 
@@ -93,3 +93,9 @@ dispatch-check: $(D)
 dispatch-browser: $(PY)
 	$(PY) -m dispatch.browser
 dispatch-demo: demo
+
+.PHONY: dispatch-bundle dispatch-cohort
+dispatch-bundle: $(PY)
+	$(PY) scripts/review_bundle.py
+dispatch-cohort: $(D)
+	$(D) -m dispatch.cohort

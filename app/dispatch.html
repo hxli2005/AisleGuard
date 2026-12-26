@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"
+    />
+    <title>AisleGuard · 仓储机器人派单复盘</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <!--ICONS-->
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#play" data-page="play">
+          <svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <path fill="#729bff" d="M2 10 17 2l15 8-7 4-8-4-8 4z" />
+            <path fill="#fff" d="M2 13l6 3v6l6 3v-7L17 16l3 2v12l-3 2L2 24z" />
+            <path fill="#417afb" d="m32 13-6 3v6l-4 2v6l10-6z" />
+          </svg>
+          AisleGuard</a
+        >
+        <nav aria-label="主导航">
+          <button data-page="play">
+            <svg class="ic"><use href="#icon-history" /></svg>派单复盘
+          </button>
+          <button data-page="bench">
+            <svg class="ic"><use href="#icon-chart-no-axes-combined" /></svg>整班评测
+          </button>
+          <button data-page="model">
+            <svg class="ic"><use href="#icon-cpu" /></svg>模型实测
+          </button>
+          <a id="legacy" href="/index.html"
+            ><svg class="ic"><use href="#icon-flask-conical" /></svg>原理实验</a
+          >
+        </nav>
+        <div class="archive">
+          <svg class="ic"><use href="#icon-archive" /></svg>离线存档
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="app" tabindex="-1"></main>
+    <footer class="wrap">
+      <span>WareMax v0.3.0　 /　高峰期仓储仿真　 /　未接入企业系统</span
+      ><button data-do="about">
+        <svg class="ic"><use href="#icon-circle-help" /></svg>指标与数据来源
+      </button>
+    </footer>
+    <dialog id="detail" aria-labelledby="dialogTitle">
+      <div class="modal-head">
+        <h2 id="dialogTitle"></h2>
+        <button aria-label="关闭" class="close" data-do="close">
+          <svg class="ic"><use href="#icon-x" /></svg>
+        </button>
+      </div>
+      <div id="detailBody"></div>
+    </dialog>
+    <script type="application/json" id="receipts">
+      /*DATA*/
+    </script>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

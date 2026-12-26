@@ -1,8 +1,10 @@
 """Deterministic, offline reconstruction. Never invokes WareMax or a language model."""
 
+import csv
 from statistics import mean, median
 
 from .bench import BASELINES, DEV, ROOT, TEST, atomic, load, pct, receipt, sha
+from .cohort import analyze
 from .records import REPORT, SCENARIOS, crosscheck, paired, read, scores, summary, table
 from .study import FULL, LOCK, SCREEN, cost_proof, development, select, verify_lock
 
@@ -21,6 +23,9 @@ def conclusion(result):
 
 def build():
     primary = verify_lock()
+    with (REPORT / "due-orders.csv").open(encoding="utf-8") as f:
+        due = analyze(list(csv.DictReader(f)), primary)
+    table(REPORT / "due-effects.csv", due)
     freeze = load(LOCK)
     dev = list(development())
     table(REPORT / "savings.csv", cost_proof())
@@ -170,7 +175,7 @@ def build():
         lines.append(f"|{r['scene']}|{r['method']}|{r['level_pct']:.4f}|{values}|")
     lines += [
         "",
-        "按时数除以完成总数加逾期未完，逐班计算后等权平均。P95 延误是各班已完成订单 P95 的平均值。另列按唯一任务重建的敏感性分析。",
+        "按时数除以（完成总数 + 逾期未完），逐班计算后等权平均。P95 延误是各班已完成订单 P95 的平均值。另列按唯一任务重建的敏感性分析。",
         "",
         "## 逐班配对差",
         "",
@@ -214,9 +219,60 @@ def build():
         "",
         "事件计数为 30 班合计。相同种子的原生订单记录按 ID、到达、到期、商品、数量与任务数核对。按每个任务首次完成、订单最后一项完成重建唯一任务口径。官方主指标保持原样。",
         "",
-        f"对齐 [上游对照](control-check.csv) 共 {len(controls)} 行，除耗时外差异 {len(discrepancies)} 行。原 CSV 只输出六位小数，表内保留显示残差和从整数计数复算的精确差。",
+        f"对齐 [上游对照](control-check.csv) 共 {len(controls)} 行，除耗时外差异 {len(discrepancies)} 行。原 CSV 的连续指标最多输出六位小数，表内保留显示残差和从整数计数复算的精确差。",
         "",
         "[原始回执](../../runs/dispatch) · [逐班数据](episodes.csv) · [30 对差值](pairs.csv) · [汇总](summary.csv) · [区间](effects.csv) · [全部开发对照](development.csv) · [冻结清单](../../research/dispatch/freeze.json) · [限制和来源](../../research/dispatch/related.md)",
+    ]
+    lines += [
+        "",
+        "## 固定分母复核（事后敏感性分析）",
+        "",
+        "只取到第 720 秒已到期的订单，按任务首次完成去重。每个班次四种策略的订单编号集合完全相同。未到期订单即使提前完成也不加入分子或分母。此项不参与选策略，也不改变主比较。",
+        "",
+    ]
+    for r in due:
+        if r["reference"] == "fixed4":
+            lines.append(
+                f"- {r['scene']} 对固定四次为 {r['primary_pct']:.2f}% 对 {r['other_pct']:.2f}%，差 {interval(r)} 个百分点。"
+            )
+    lines += [
+        "",
+        "[分母和按时订单 ID](due-orders.csv) · [固定分母区间](due-effects.csv)",
+        "",
+        "## 失败与成本分布",
+        "",
+    ]
+    for sc in SCENARIOS:
+        a = {
+            r["seed"]: r
+            for r in raw
+            if r["split"] == "test" and r["scene"] == sc and r["method"] == primary
+        }
+        b = {
+            r["seed"]: r
+            for r in raw
+            if r["split"] == "test" and r["scene"] == sc and r["method"] == "fixed4"
+        }
+        losses = [s for s in TEST if a[s]["service_level"] < b[s]["service_level"]]
+        costly = [s for s in TEST if a[s]["branches"] > b[s]["branches"]]
+
+        def names(ids):
+            return "、".join(map(str, ids)) or "无"
+
+        med = [median(r["wall_s"] for r in group.values()) for group in (a, b)]
+        extra = f"用更多模拟分支的班次为 {names(costly)}。" if costly else "没有一个班次用更多模拟分支。"
+        lines.append(
+            f"- {sc} 低于固定四次的班次为 {names(losses)}。{extra}整班耗时中位数为 {med[0]:.2f} 秒对 {med[1]:.2f} 秒。"
+        )
+    lines += [
+        "",
+        (
+            "固定上限只适用于两种前瞻策略。Peak 的固定四次有大量仅剩一台候选的决策，全部决策的 P50 很低。只看发生模拟的决策，固定四次 P50/P95 为 "
+            f"{g['Peak', 'fixed4']['sim_p50_ms']:.2f}/{g['Peak', 'fixed4']['sim_p95_ms']:.2f} 毫秒，AisleGuard 为 {current['sim_p50_ms']:.2f}/{current['sim_p95_ms']:.2f} 毫秒。"
+            "Tight 每班平均吞吐略低于固定四次，单看服务水平会漏掉这个代价。"
+        ),
+        "",
+        "在 10 个开发班次上，固定门槛、独立复核、按需复核的 Peak 均值依次为 63.24%、76.98%、80.83%。正式评测只锁定一个版本，只能归因于整套规则。不能从这些结果单独断言早停贡献了多少正式收益，也没有测试固定整班总预算。",
     ]
     atomic(REPORT / "results.md", "\n".join(lines) + "\n")
     print(lines[3], len(raw), "verified rows")

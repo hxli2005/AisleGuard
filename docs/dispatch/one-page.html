@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><title>AisleGuard | 高峰派单研究图解</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#eef1f6;font:13px/1.55 -apple-system,"PingFang SC",sans-serif;color:#152339;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums}
+.page{background:#fff;width:210mm;height:296.8mm;margin:0 auto;position:relative;padding:10mm 12mm 9mm}
+h1,h2,h3,p{margin:0}h1{font-size:31px;line-height:1.35;letter-spacing:-1px;margin:14px 0 5px}
+h2{font-size:18px;line-height:1.4;letter-spacing:-.3px;margin-bottom:9px}
+header,.caption,.row,footer{display:flex;align-items:center;justify-content:space-between}
+header{padding-bottom:9px;border-bottom:2px solid #173459}
+header b{font-size:21px;letter-spacing:-.6px;display:flex;align-items:center;gap:7px}
+header small{font-size:11px;letter-spacing:.08em;font-weight:600;color:#53687d}
+svg{display:block}p{color:#465973}b{color:#152339}.blue{color:#205bcf}.loss{color:#a63030}.gain{color:#097053}
+.top{display:grid;grid-template-columns:1.18fr 1fr;gap:21px;align-items:center;margin-top:13px}
+.map{position:relative;line-height:0;overflow:hidden;border-radius:9px}
+.map img{width:100%;display:block}
+.map b{position:absolute;line-height:1.5;border-radius:4px;display:block;font-size:11px;background:#1c2c43;color:white;padding:2px 6px;box-shadow:0 2px 6px #1d2d4233}
+.map b:nth-child(2){top:65%;left:4%}
+.map b:nth-child(3){top:23%;left:56%}
+.map b:nth-child(4){top:68%;left:40%;background:#1550c2}
+.map b:nth-child(5){top:70%;left:65%;background:#b5580d}
+.caption{font-size:10.5px;color:#61728a;margin-top:5px}
+.kicker{font-size:11px;line-height:1.4;letter-spacing:.04em;color:#205bcf;font-weight:650;margin-bottom:8px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);margin:13px 0 10px;background:#eef4fc;border-radius:9px;padding:13px 0}
+.flow div{position:relative;padding:0 15px;border-left:1px solid #cedaeb}
+.flow div:first-child{border:none}
+h3{font-size:14px;line-height:1.4;margin-bottom:5px}h3 span{font:650 11px monospace;color:#2664d8;margin-right:6px}
+.flow p{font-size:12px;line-height:1.6}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #dfe6ee}
+th{background:#f4f7fa;font-size:11px;color:#526881;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.top td:first-child,.top th:first-child{padding-left:5px}
+.top p{margin:8px 0 10px;font-size:12.5px}
+.call{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;padding:12px 0 13px;border-bottom:1px solid #ced9e6}
+.call h2,.key h2{margin-bottom:7px}
+.call p{font-size:12px;line-height:1.7}
+.call .row{padding:4px 0;gap:6px}
+.bar{flex:1;border-radius:3px;background:#eef2f7;overflow:hidden}
+.bar i{display:block;background:#255fd8;height:13px;border-radius:3px}
+.bar.second i{background:#75879a}
+.row label{width:76px;font-size:12px}
+.row b{font-size:13px;width:76px;text-align:right}
+.key{padding:12px 0 11px}
+.key .row{margin-bottom:6px}
+.key .row p{font-size:11px}
+.key td{font-size:13px}
+.foot{margin-top:8px;font-size:12px;line-height:1.65}
+.quality{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:12px 16px;border-radius:8px;background:#132941}
+.quality h3{color:white;font-size:13px}
+.quality p{color:#d6e2f0;font-size:12px;line-height:1.65}
+.quality b{color:white}
+.bottom{font-size:11px;color:#526882;margin:12px 0;line-height:1.65}
+footer{position:absolute;bottom:7mm;left:12mm;right:12mm;border-top:1px solid #dce4ee;padding-top:10px;color:#597086;font-size:10.5px}
+footer code{font-size:10.5px}
+@media print{body{background:#fff}}
+</style></head>
+<body><article class="page">
+<header><b><svg width="28" height="28" viewBox="0 0 34 34"><path fill="#2358c8" d="M2 10 17 2l15 8-7 4-8-4-8 4z"/><path fill="#172a48" d="M2 13l6 3v6l6 3v-7L17 16l3 2v12l-3 2L2 24z"/><path fill="#417afb" d="m32 13-6 3v6l-4 2v6l10-6z"/></svg>AisleGuard</b><small>WAREMAX　/　仓储机器人派单　/　2026.12</small></header>
+<h1>高峰派单，什么时候该换车？</h1>
+<p>只决定当前拣货任务交给谁。先模拟几种选择，再用新样本复核最有希望的备选车。</p>
+<div class="top"><div>
+<div class="map"><img src="floor.jpg" alt="班次 2000 的取货现场"><b>工作站 S0</b><b>取货点 N02</b><b>R02</b><b>R27</b><svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 140 90" fill="none" stroke-width=".6"><path stroke="#174ebf" d="M69 64 77 56"/><path stroke="#a55209" d="M97 66 88 59"/><path stroke="#162843" d="M18 59 17 48M87 27 87 37"/></svg></div>
+<div class="caption"><span>高峰班次 2000 · 第 3 次决策</span><span>同点车辆错开展示</span></div></div>
+<div><div class="kicker">订单 #000　/　拣货任务 #002</div>
+<h2>两台车都到了货位</h2>
+<p>订单含四项任务，要在 60 秒内全部完成。这一项取 1 件货，送到 S0，由工作人员拣货。此时排队 0 台。</p>
+<table><tr><th>候选车</th><th>最高车速</th><th>取货距离</th></tr>
+<tr><td><b class="blue">R02</b>　默认</td><td>0.5 米/秒</td><td>0 米</td></tr>
+<tr><td><b style="color:#ae5109">R27</b>　备选</td><td>2 米/秒</td><td>0 米</td></tr></table>
+<p>两台车都能立即取货。此时更要考虑，哪台车接下一项任务更合适。</p></div></div>
+<div class="flow">
+<div><h3><span>01</span>初筛</h3><p>8 个选择各模拟 2 组未来。R27 平均 79.07%，高于默认的 60.56%。</p></div>
+<div><h3><span>02</span>独立复核</h3><p>只比较这两台车。另抽两组，R27 分别高出 18.25 和 8.89 个百分点。</p></div>
+<div><h3><span>03</span>停止并改派</h3><p>两次都超过 0.5 个百分点的门槛。用掉 20 个分支，余下 16 个不再算。</p></div>
+</div>
+<div class="call"><div><div class="kicker">单点回放　/　此后都交给默认规则</div>
+<h2>本单早 2 秒，班末按时数少 3 单</h2>
+<p>R27 接走任务 #2，R02 随即接下 #3，订单在第 28 秒完成，默认是第 30 秒。逐笔核对后，7 单转为按时，10 单失去按时状态。</p></div>
+<div><div class="row"><label>保留 R02</label><div class="bar"><i style="width:82.26%"></i></div><b>102 / 124</b></div>
+<div class="row"><label>改派 R27</label><div class="bar second"><i style="width:79.84%"></i></div><b>99 / 124</b></div>
+<p>官方服务水平从 82.26% 降至 79.84%，<b class="loss">低 2.42 个百分点</b>。这是开发集首个两车均接单且按时数改变的案例。</p></div></div>
+<div class="key">
+<div class="row"><h2>整班评测 · 每次派车都用同一策略</h2><p>每种负荷 30 个公开班次，逐班配对</p></div>
+<table><tr><th>场景</th><th>默认 auction</th><th>固定四次</th><th>AisleGuard</th><th>对固定四次的百分点差 [95% 区间]</th></tr>
+<tr><td>高峰 Peak</td><td>49.67%</td><td>53.69%</td><td><b class="blue">74.96%</b></td><td class="gain">+21.26　[16.22, 26.31]</td></tr>
+<tr><td>较低负荷 Tight</td><td>75.49%</td><td>84.80%</td><td><b class="blue">90.01%</b></td><td class="gain">+5.21　[3.55, 6.87]</td></tr></table>
+<p class="foot">高峰对固定四次 29 胜 1 负。每次决策的上限相同，整班总模拟分支减少 22.83%。平均每班计算 42.38 秒，默认规则仅 0.25 秒。额外模拟不推进原班次时钟。</p></div>
+<section class="quality">
+<div><h3>如何防止计分误导</h3><p>按时数除以已完和逾期未完之和。上游偶有重复完成事件。按不同任务复核后，高峰仍为 <b>74.06% 对 52.06%</b>。</p></div>
+<div><h3>去掉大模型，整班成绩不变</h3><p>独立模型在 38 个点实测。完整历史和证据摘要相对默认分别为 -0.93、-0.96 个百分点，区间都跨零。<b>整班由数值策略控制。</b></p></div>
+</section>
+<p class="bottom">WareMax v0.3.0，公开班次 1000 至 1029，双侧配对 t 区间。仅限本模拟场景。设备外观为示意，无官方排名。</p>
+<footer><span>本地复核　<code>make dispatch-offline</code>　　原始数据　<code>reports/dispatch/pairs.csv</code></span><span>策略摘要 660c027482ce　 /　 1</span></footer>
+</article></body></html>
