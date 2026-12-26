@@ -3,7 +3,7 @@
 import json
 import sys
 
-METHODS = ("margin", "review", "adaptive", "reserve", "mask", "onsite", "review4", "patient")
+METHODS = ("margin", "review", "adaptive", "reserve", "mask", "onsite", "review4", "patient", "veto", "reuse")
 MARGIN = 0.005  # half a percentage point, not a significance test
 
 
@@ -26,7 +26,17 @@ def decide(method, view, ask):
             return (free[0], "reserve") if free[0] != top[0] else (None, "delegate")
         top = free
     samples = 4 if method == "margin" else 2
-    values, base, suggestion = ask(top, samples)
+    # The v1 busy surcharge alone is 0.5 x 10 seconds. Below that
+    # bound auction always selects top[0]. It is stateless, so the
+    # delegate branch already evaluates this action on identical draws.
+    width = len(top) + 1
+    reuse = method == "reuse" and cars[top[0]]["est_travel_s"] < 5
+    slots = top[1:] if reuse else top
+    values, base, suggestion = ask(slots, samples)
+    if reuse:
+        if suggestion != top[0]:
+            raise ValueError("auction bound changed")
+        values = [base, *values]
     best = max(range(len(top)), key=lambda j: (values[j], -top[j]))
     car = top[best]
     if samples == 4:
@@ -35,13 +45,13 @@ def decide(method, view, ask):
         return None, "no_gain"
 
     # The challenge is locked. Only the fresh paired differences below count.
-    budget = view["budget"] - (len(top) + 1) * samples
+    budget = view["budget"] - width * samples  # leave saved work unspent
     count = min(4 if method == "review4" else 8, budget // 2)
     delta = []
     for n in range(1, count + 1):
         scores, default, _ = ask([car], 1)
         delta.append(scores[0] - default)
-        if method in ("adaptive", "mask", "onsite", "patient") and n in (2, 4) and n < count:
+        if method in ("adaptive", "mask", "onsite", "patient", "veto", "reuse") and n in (2,4) and n < count:
             # If two real cars can take the task, require four agreeing pairs.
             if method == "patient" and suggestion in top and n == 2 and min(delta) > MARGIN:
                 continue
@@ -49,6 +59,10 @@ def decide(method, view, ask):
                 return car, "early_win"
             if max(delta) <= MARGIN:
                 return None, "early_stop"
+        # A strict majority can no longer be reached, even if all remaining
+        # pairs win. No possible early unanimous win after a non-positive pair.
+        if method in ("veto", "reuse") and n < count and 2*sum(d <= 0 for d in delta) >= count:
+            return None, "majority_impossible"
     if sum(delta) > count * MARGIN and sum(d > 0 for d in delta) * 2 > count:
         return car, "confirmed"
     return None, "unconfirmed"
