@@ -3,7 +3,7 @@
 import json
 import sys
 
-METHODS = ("margin", "review", "adaptive", "reserve", "mask", "onsite")
+METHODS = ("margin", "review", "adaptive", "reserve", "mask", "onsite", "review4", "patient")
 MARGIN = 0.005  # half a percentage point, not a significance test
 
 
@@ -18,7 +18,7 @@ def decide(method, view, ask):
         first = cars[top[0]]
         if first["distance_m"] == 0 and first["robot_id"] not in view["reserved"]:
             return None, "already_there"
-    if method in ("reserve", "mask"):
+    if method in ("reserve", "mask", "patient"):
         free = [i for i in top if cars[i]["robot_id"] not in view["reserved"]]
         if not free:
             return None, "no_free_top"
@@ -26,7 +26,7 @@ def decide(method, view, ask):
             return (free[0], "reserve") if free[0] != top[0] else (None, "delegate")
         top = free
     samples = 4 if method == "margin" else 2
-    values, base, _ = ask(top, samples)
+    values, base, suggestion = ask(top, samples)
     best = max(range(len(top)), key=lambda j: (values[j], -top[j]))
     car = top[best]
     if samples == 4:
@@ -36,12 +36,15 @@ def decide(method, view, ask):
 
     # The challenge is locked. Only the fresh paired differences below count.
     budget = view["budget"] - (len(top) + 1) * samples
-    count = min(8, budget // 2)
+    count = min(4 if method == "review4" else 8, budget // 2)
     delta = []
     for n in range(1, count + 1):
         scores, default, _ = ask([car], 1)
         delta.append(scores[0] - default)
-        if method in ("adaptive", "mask", "onsite") and n in (2, 4) and n < count:
+        if method in ("adaptive", "mask", "onsite", "patient") and n in (2, 4) and n < count:
+            # If two real cars can take the task, require four agreeing pairs.
+            if method == "patient" and suggestion in top and n == 2 and min(delta) > MARGIN:
+                continue
             if min(delta) > MARGIN:
                 return car, "early_win"
             if max(delta) <= MARGIN:
