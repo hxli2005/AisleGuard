@@ -1,0 +1,61 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "b4361f62e0478e09d7f615d695e3855a4268446b3380a37584959b2dd24247a4",
+    "665df721252e0327410f2433c32f1671b0dc7d694c23fc0dae83442453e43401"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0,
+          1
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单仅剩约52秒且四项任务均未完成，比较两车派单对全局按时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.2803043265214318,
+          0.29380402127112654
+        ],
+        "default": 0.29380402127112654
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "默认车预计4.5秒到达，且四次采样的全局按时率均值高于槽位0，保持默认派单。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0,
+        1
+      ],
+      "samples": 4,
+      "stream": 3017010117,
+      "scores": [
+        0.2803043265214318,
+        0.29380402127112654
+      ],
+      "default": 0.29380402127112654
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "c855664108482ab5f18d6151775067904b6abee5c646f6d42200184e34a2950d",
+    "0e06aa6bc2eeed17b16d0ef5e0501ee2f2ff04844ff888ab922aaf8c0c89cf62"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          2
+        ],
+        "samples": 8,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单已逾期，比较近端慢车与默认快车对后续订单按时完成率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.06944444444444443
+        ],
+        "default": 0.06944444444444443
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "8次模拟显示近端慢车与默认车按时完成率持平，默认车预计更早到达，保持默认派单。"
+      }
+    }
+  ],
+  "branches": 16,
+  "batches": [
+    {
+      "slots": [
+        2
+      ],
+      "samples": 8,
+      "stream": 3003026005,
+      "scores": [
+        0.06944444444444443
+      ],
+      "default": 0.06944444444444443
+    }
+  ]
+}

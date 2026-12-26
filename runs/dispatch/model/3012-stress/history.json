@@ -1,0 +1,67 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": 7,
+  "calls": [
+    "d685fac5e3d30a5d1a56c48f2a3c3e09e29ca2d411bcee670740ece86ff68812",
+    "73fe0253e0973fb76fd9d080aa9d6a9c02b9dfca19e1e5e8b8aa3405e6551d2f"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          2,
+          4,
+          7
+        ],
+        "samples": 8,
+        "evidence": [
+          "P"
+        ],
+        "reason": "比较默认快车、两台近距慢车和另一节点快车，评估工位排队及后续派单对整体准时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.671502375366676,
+          0.6804158555631502,
+          0.6878786911294192
+        ],
+        "default": 0.6771590511885918
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          7
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "槽位7预计3秒到达，8次同场景模拟的整体准时率最高，较默认方案高约1.07个百分点。"
+      }
+    }
+  ],
+  "branches": 32,
+  "batches": [
+    {
+      "slots": [
+        2,
+        4,
+        7
+      ],
+      "samples": 8,
+      "stream": 3012009482,
+      "scores": [
+        0.671502375366676,
+        0.6804158555631502,
+        0.6878786911294192
+      ],
+      "default": 0.6771590511885918
+    }
+  ]
+}

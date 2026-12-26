@@ -1,0 +1,11 @@
+[
+  {
+    "observed_utc": "2026-12-26T03:47:10Z",
+    "before": "3011-stress/history",
+    "stage": "preflight before new submission",
+    "reason": "no_verified_allowance",
+    "completed_calls": 102,
+    "pending_calls": 0,
+    "resolution": "Queue stopped. Fresh official quota reads and the same account/CLI guard passed. Resume by input digest, without retrying completed submissions."
+  }
+]

@@ -1,0 +1,234 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": 2,
+  "calls": [
+    "40cd7e6d9fffd57b24df194b83cfdf13aa3e706dccd79b34d5c35b6acc61137f",
+    "c94d8d71b18e4dbd59a050cb158b7faffaf7152c23129c9920e88e86aa703d56",
+    "c3991a6e2df1fbc85fa089af7cfcdcc194e0fd4a19049edab573cb1b3565bc27"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "read",
+        "slots": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          24,
+          25,
+          29
+        ],
+        "samples": 0,
+        "evidence": [
+          "P"
+        ],
+        "reason": "查看开放订单及候选车细节，判断三台同速最近快车的后续调度价值和慢车替代空间。"
+      },
+      "result": {
+        "cars": [
+          {
+            "robot_id": 0,
+            "node": 0,
+            "distance_m": 3.0,
+            "est_travel_s": 6.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 0,
+            "speed_mps": 0.5,
+            "dx_m": -3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 2,
+            "node": 2,
+            "distance_m": 3.0,
+            "est_travel_s": 6.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 1,
+            "speed_mps": 0.5,
+            "dx_m": 3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 5,
+            "node": 5,
+            "distance_m": 4.242640687119285,
+            "est_travel_s": 2.1213203435596424,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 4,
+            "speed_mps": 2.0,
+            "dx_m": -3.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 6,
+            "node": 6,
+            "distance_m": 3.0,
+            "est_travel_s": 6.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 5,
+            "speed_mps": 0.5,
+            "dx_m": 0.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 7,
+            "node": 7,
+            "distance_m": 4.242640687119285,
+            "est_travel_s": 2.1213203435596424,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 6,
+            "speed_mps": 2.0,
+            "dx_m": 3.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 25,
+            "node": 0,
+            "distance_m": 3.0,
+            "est_travel_s": 1.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 24,
+            "speed_mps": 2.0,
+            "dx_m": -3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 27,
+            "node": 2,
+            "distance_m": 3.0,
+            "est_travel_s": 1.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 25,
+            "speed_mps": 2.0,
+            "dx_m": 3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 31,
+            "node": 6,
+            "distance_m": 3.0,
+            "est_travel_s": 1.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 29,
+            "speed_mps": 2.0,
+            "dx_m": 0.0,
+            "dy_m": 3.0
+          }
+        ],
+        "open_orders": [
+          {
+            "order_id": 0,
+            "arrival_s": 0.0,
+            "due_s": 60.0,
+            "tasks_total": 4,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 1,
+            "arrival_s": 11.539784299900695,
+            "due_s": 71.5397842999007,
+            "tasks_total": 2,
+            "tasks_completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "E2",
+      "action": {
+        "action": "compare",
+        "slots": [
+          25,
+          29,
+          0,
+          1,
+          5,
+          4,
+          6,
+          2
+        ],
+        "samples": 4,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "比较同速最近快车、邻近快车及短程慢车与默认委托的按时交付表现，评估保留快车的后续收益。"
+      },
+      "result": {
+        "scores": [
+          0.41894282188399834,
+          0.41894282188399834,
+          0.3930891902215432,
+          0.4353009088580676,
+          0.3810472370766489,
+          0.40477169888934594,
+          0.322879507534239,
+          0.4508397393048128
+        ],
+        "default": 0.3064993829699712
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          2
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E2"
+        ],
+        "reason": "槽位2预计3秒到达，四次重采样中按时交付率较默认平均提高14.43个百分点，为所有候选中最高。"
+      }
+    }
+  ],
+  "branches": 36,
+  "batches": [
+    {
+      "slots": [
+        25,
+        29,
+        0,
+        1,
+        5,
+        4,
+        6,
+        2
+      ],
+      "samples": 4,
+      "stream": 3002009014,
+      "scores": [
+        0.41894282188399834,
+        0.41894282188399834,
+        0.3930891902215432,
+        0.4353009088580676,
+        0.3810472370766489,
+        0.40477169888934594,
+        0.322879507534239,
+        0.4508397393048128
+      ],
+      "default": 0.3064993829699712
+    }
+  ]
+}

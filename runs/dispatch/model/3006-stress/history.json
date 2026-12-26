@@ -1,0 +1,67 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": 2,
+  "calls": [
+    "e724343521bd019caf79c231ffe3a3df30a4a26a88911cb4d7c15efd782b83e9",
+    "0ef74b54fc87e67369edabe6d4ab6b7fe6f67ebb3f3c0e95e05ad8273c3dbd21"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0,
+          1,
+          2
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单剩余约57秒且7项任务均未完成，比较三台车与默认委托对全局按时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.4700843862256906,
+          0.4630633255633256,
+          0.4734068026543755
+        ],
+        "default": 0.4700843862256906
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          2
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "槽位2的模拟全局按时率最高，且可保留高速车处理后续任务。"
+      }
+    }
+  ],
+  "branches": 16,
+  "batches": [
+    {
+      "slots": [
+        0,
+        1,
+        2
+      ],
+      "samples": 4,
+      "stream": 3006009769,
+      "scores": [
+        0.4700843862256906,
+        0.4630633255633256,
+        0.4734068026543755
+      ],
+      "default": 0.4700843862256906
+    }
+  ]
+}

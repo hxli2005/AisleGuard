@@ -144,7 +144,28 @@ def outcomes(data):
         raise ValueError("auction did not match predicted robot")
     if env.decision_context()["task_id"] != ctx["task_id"]:
         raise ValueError("mutated original")
-    atomic(path, gzip.compress(dump({"commitment": key, "truth": truth}).encode(), mtime=0))
+    # Audit only submitted actions and their common control against native events.
+    from .audit import check_events, events
+
+    checks = {}
+    actions = {None, *(r["slot"] for r in data["policies"].values())}
+    for slot in sorted(actions, key=lambda v: -1 if v is None else v):
+        index = 0 if slot is None else slot + 1
+        log = events("Peak", seed, [None] * k + [slot])
+        score = truth[index]
+        if (log["completed"], log["late"], log["end"]) != (
+            score["orders_completed"],
+            score["orders_late"],
+            score["sim_time_s"],
+        ):
+            raise ValueError("point/native mismatch")
+        checks[str(index)] = check_events(log)
+    if len({r["stream"] for r in checks.values()}) != 1:
+        raise ValueError("orders changed")
+    atomic(
+        path,
+        gzip.compress(dump({"commitment": key, "truth": truth, "events": checks}).encode(), mtime=0),
+    )
 
 
 def evaluate(primary, jobs=3):
@@ -157,6 +178,13 @@ def evaluate(primary, jobs=3):
         with ProcessPoolExecutor(max_workers=jobs) as pool:
             list(pool.map(outcomes, data))
     report(primary)
+
+
+def by_shift(rows, field):
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["seed"]].append(row[field])
+    return mean(mean(v) for v in groups.values()) if groups else None
 
 
 def report(primary):
@@ -175,6 +203,9 @@ def report(primary):
             completed = r["status"] == "submitted"
             outcome = truth[1 + slot] if completed and slot is not None else truth[0]
             delta = 100 * (outcome["service_level"] - baseline)
+            checks = record["events"]
+            key = str(1 + slot if completed and slot is not None else 0)
+            clean_delta = 100 * (checks[key]["unique_service"] - checks["0"]["unique_service"])
             if not completed:
                 kind = r["status"]
             elif slot is None:
@@ -198,6 +229,10 @@ def report(primary):
                     "level": outcome["service_level"],
                     "best": best,
                     "delta_pp": delta,
+                    "unique_delta_pp": clean_delta,
+                    "matched_valid": int(
+                        all(data["policies"][m]["status"] == "submitted" for m in MODES)
+                    ),
                     "calls": len(r.get("calls", [])),
                     "seconds": r["seconds"],
                     "branches": r["branches"],
@@ -240,9 +275,13 @@ def report(primary):
                     },
                     not_submitted=sum(r["status"] != "submitted" for r in subset),
                     nearest_keep=sum(r["keep_vs_nearest"] for r in subset),
-                    valid_mean_pp=mean(r["delta_pp"] for r in subset if r["status"] == "submitted")
-                    if any(r["status"] == "submitted" for r in subset)
-                    else None,
+                    unresolved_rate=sum(r["status"] != "submitted" for r in subset) / len(subset),
+                    valid_mean_pp=by_shift(
+                        [r for r in subset if r["status"] == "submitted"], "delta_pp"
+                    ),
+                    matched_valid_points=sum(r["matched_valid"] for r in subset),
+                    matched_valid_pp=by_shift([r for r in subset if r["matched_valid"]], "delta_pp"),
+                    unique_mean_pp=by_shift(subset, "unique_delta_pp"),
                     calls=sum(r["calls"] for r in subset),
                     seconds=sum(r["seconds"] for r in subset),
                     avg_branches=mean(r["branches"] for r in subset),

@@ -1,0 +1,91 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "5a21f3c218aa9ae67c14bbbf9584cbbbac2710a4dc06d0a23c20664ec85f19e4",
+    "57a2cdb2671bf97e3661d4bfcbc89aaafdf4890fd41fdfcf275e63e9b3d5195c",
+    "943dbdf553ee726676af84aa91b69e6fe4fd43f3f723ace30c055a5dc9cd284e"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "比较近车0与默认快车1对订单按时完成率的影响，评估保留快车处理后续任务的价值。"
+      },
+      "result": {
+        "scores": [
+          0.2803043265214318
+        ],
+        "default": 0.29380402127112654
+      }
+    },
+    {
+      "id": "E2",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0
+        ],
+        "samples": 2,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "已有4次采样显示近车0使按时率下降约1.35个百分点，用剩余预算复核这一差异是否稳定。"
+      },
+      "result": {
+        "scores": [
+          0.42565424266455193
+        ],
+        "default": 0.4082532051282051
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2"
+        ],
+        "reason": "两轮模拟结果方向相反，合并采样后改派无明显收益，默认车预计早7.5秒到达。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0
+      ],
+      "samples": 4,
+      "stream": 3017010117,
+      "scores": [
+        0.2803043265214318
+      ],
+      "default": 0.29380402127112654
+    },
+    {
+      "slots": [
+        0
+      ],
+      "samples": 2,
+      "stream": 281477993720773,
+      "scores": [
+        0.42565424266455193
+      ],
+      "default": 0.4082532051282051
+    }
+  ]
+}

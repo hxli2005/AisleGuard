@@ -1,0 +1,93 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": 0,
+  "calls": [
+    "f9e9a8b4ba90b752892f39d9b4b2bd5bf1463249d2230e941fc6b205723671b6",
+    "67b8f9452c691e3f82d4c348c8d547a89994050bcc124196a9f7e136511325a2",
+    "47168c1b9128913fe2f180a1309f750182f813e5d14397eb5e86f472fbea3766"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "比较近距离慢车与默认快车对订单按时完成率及后续运力的影响。"
+      },
+      "result": {
+        "scores": [
+          0.3663762299791712
+        ],
+        "default": 0.31754168366266033
+      }
+    },
+    {
+      "id": "E2",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0
+        ],
+        "samples": 2,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "首轮槽位0的按时率高出约4.9个百分点，用剩余预算复核优势是否稳定。"
+      },
+      "result": {
+        "scores": [
+          0.32439243924392436
+        ],
+        "default": 0.29227272727272724
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          0
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2"
+        ],
+        "reason": "两轮模拟中槽位0的按时率分别高于默认车约4.9和3.2个百分点，改派槽位0。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0
+      ],
+      "samples": 4,
+      "stream": 3007010389,
+      "scores": [
+        0.3663762299791712
+      ],
+      "default": 0.31754168366266033
+    },
+    {
+      "slots": [
+        0
+      ],
+      "samples": 2,
+      "stream": 281477983721045,
+      "scores": [
+        0.32439243924392436
+      ],
+      "default": 0.29227272727272724
+    }
+  ]
+}

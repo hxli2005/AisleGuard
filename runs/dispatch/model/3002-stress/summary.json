@@ -1,0 +1,65 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "4c064cc0a02a2b4212e425f1371cb3e93ad1a8d9ce44fe9199eb4e360352ccf7",
+    "7a980bd9acff085e1452ef32c931f939960f308a49904ec169577bec471a743b"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          6,
+          0,
+          2
+        ],
+        "samples": 8,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单仅剩60秒且需完成9项任务，比较三类备选车与默认快车对整体按时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.5130123918418945,
+          0.5120735715987312,
+          0.5261061998415258
+        ],
+        "default": 0.543343430894762
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "默认槽位3预计4.5秒到达，8次采样中三类备选车的平均整体按时率均低于默认方案。"
+      }
+    }
+  ],
+  "branches": 32,
+  "batches": [
+    {
+      "slots": [
+        6,
+        0,
+        2
+      ],
+      "samples": 8,
+      "stream": 3002009608,
+      "scores": [
+        0.5130123918418945,
+        0.5120735715987312,
+        0.5261061998415258
+      ],
+      "default": 0.543343430894762
+    }
+  ]
+}

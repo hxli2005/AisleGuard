@@ -1,0 +1,368 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": 0,
+  "calls": [
+    "1046786ad86c3f1fc068901854fa3073d1b3d17ab7ff62cecc212019e471c41a",
+    "eb7744c230f734a2dbff5a8dad5756424ec240d11a376717adf259136d32835b",
+    "744b1bf7a5e9559c1e1e2dd9a142cc87df1fc933534892fe503eeac907d17b70",
+    "33bf4b9f9257baf431b93b11ed5e0d2065e945aa352210143dd00e68ac1d26fe"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "比较最近的0号槽与更快的默认车，评估保留高速车处理后续任务对整体准时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.1907935198727497
+        ],
+        "default": 0.17116589339328758
+      }
+    },
+    {
+      "id": "E2",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0
+        ],
+        "samples": 2,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "前4次采样显示槽位0使准时率提高约1.96个百分点，用剩余预算复核该优势是否稳定。"
+      },
+      "result": {
+        "scores": [
+          0.13826043237807945
+        ],
+        "default": 0.15233785822021118
+      }
+    },
+    {
+      "id": "E3",
+      "action": {
+        "action": "read",
+        "slots": [
+          0,
+          1
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2"
+        ],
+        "reason": "两轮模拟结果方向相反，查看订单剩余任务和两车可见细节，判断改派是否有利。"
+      },
+      "result": {
+        "cars": [
+          {
+            "robot_id": 0,
+            "node": 4,
+            "distance_m": 3.0,
+            "est_travel_s": 6.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 3,
+            "slot": 0,
+            "speed_mps": 0.5,
+            "dx_m": 3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 33,
+            "node": 1,
+            "distance_m": 6.0,
+            "est_travel_s": 3.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 10,
+            "slot": 1,
+            "speed_mps": 2.0,
+            "dx_m": -6.0,
+            "dy_m": 0.0
+          }
+        ],
+        "open_orders": [
+          {
+            "order_id": 16,
+            "arrival_s": 58.954098701017664,
+            "due_s": 118.95409870101767,
+            "tasks_total": 2,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 17,
+            "arrival_s": 61.0137806831513,
+            "due_s": 121.01378068315131,
+            "tasks_total": 5,
+            "tasks_completed": 4
+          },
+          {
+            "order_id": 23,
+            "arrival_s": 84.45789180301594,
+            "due_s": 144.45789180301594,
+            "tasks_total": 3,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 25,
+            "arrival_s": 102.83762710398253,
+            "due_s": 162.83762710398253,
+            "tasks_total": 7,
+            "tasks_completed": 6
+          },
+          {
+            "order_id": 27,
+            "arrival_s": 108.1924640699612,
+            "due_s": 168.1924640699612,
+            "tasks_total": 6,
+            "tasks_completed": 4
+          },
+          {
+            "order_id": 28,
+            "arrival_s": 113.56961488270957,
+            "due_s": 173.56961488270957,
+            "tasks_total": 7,
+            "tasks_completed": 4
+          },
+          {
+            "order_id": 31,
+            "arrival_s": 137.79699514334325,
+            "due_s": 197.79699514334325,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 32,
+            "arrival_s": 137.80357551008626,
+            "due_s": 197.80357551008626,
+            "tasks_total": 5,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 33,
+            "arrival_s": 138.5348614624717,
+            "due_s": 198.5348614624717,
+            "tasks_total": 2,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 34,
+            "arrival_s": 141.88040329850568,
+            "due_s": 201.88040329850568,
+            "tasks_total": 3,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 35,
+            "arrival_s": 144.45032652910268,
+            "due_s": 204.45032652910268,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 36,
+            "arrival_s": 149.23770380698534,
+            "due_s": 209.23770380698534,
+            "tasks_total": 3,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 37,
+            "arrival_s": 151.38501046436713,
+            "due_s": 211.38501046436713,
+            "tasks_total": 3,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 38,
+            "arrival_s": 155.03597664913977,
+            "due_s": 215.03597664913977,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 39,
+            "arrival_s": 160.04414662922724,
+            "due_s": 220.04414662922724,
+            "tasks_total": 2,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 40,
+            "arrival_s": 160.16207013084804,
+            "due_s": 220.16207013084804,
+            "tasks_total": 5,
+            "tasks_completed": 3
+          },
+          {
+            "order_id": 41,
+            "arrival_s": 162.82377369887735,
+            "due_s": 222.82377369887735,
+            "tasks_total": 4,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 43,
+            "arrival_s": 191.8130395034278,
+            "due_s": 251.8130395034278,
+            "tasks_total": 5,
+            "tasks_completed": 4
+          },
+          {
+            "order_id": 44,
+            "arrival_s": 195.32197396326416,
+            "due_s": 255.32197396326416,
+            "tasks_total": 3,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 45,
+            "arrival_s": 197.46785208976723,
+            "due_s": 257.46785208976723,
+            "tasks_total": 3,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 46,
+            "arrival_s": 199.84321210864945,
+            "due_s": 259.8432121086495,
+            "tasks_total": 6,
+            "tasks_completed": 4
+          },
+          {
+            "order_id": 47,
+            "arrival_s": 202.11553477865027,
+            "due_s": 262.1155347786503,
+            "tasks_total": 2,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 48,
+            "arrival_s": 206.24416036470836,
+            "due_s": 266.24416036470836,
+            "tasks_total": 2,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 49,
+            "arrival_s": 211.98914549364181,
+            "due_s": 271.9891454936418,
+            "tasks_total": 3,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 50,
+            "arrival_s": 216.57939816136889,
+            "due_s": 276.5793981613689,
+            "tasks_total": 4,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 51,
+            "arrival_s": 217.24189196909285,
+            "due_s": 277.2418919690929,
+            "tasks_total": 3,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 52,
+            "arrival_s": 217.65282972970076,
+            "due_s": 277.6528297297008,
+            "tasks_total": 5,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 53,
+            "arrival_s": 219.81761456155718,
+            "due_s": 279.8176145615572,
+            "tasks_total": 2,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 54,
+            "arrival_s": 226.49322352598296,
+            "due_s": 286.49322352598296,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 55,
+            "arrival_s": 226.51680127585686,
+            "due_s": 286.5168012758569,
+            "tasks_total": 4,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 56,
+            "arrival_s": 228.08095358736236,
+            "due_s": 288.0809535873624,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 57,
+            "arrival_s": 235.61989369340625,
+            "due_s": 295.61989369340625,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          0
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "reason": "两轮模拟按样本数加权后改派收益为正，当前任务尚有约59秒，保留高速车有利于抢救临期订单。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0
+      ],
+      "samples": 4,
+      "stream": 3015010792,
+      "scores": [
+        0.1907935198727497
+      ],
+      "default": 0.17116589339328758
+    },
+    {
+      "slots": [
+        0
+      ],
+      "samples": 2,
+      "stream": 281477991721448,
+      "scores": [
+        0.13826043237807945
+      ],
+      "default": 0.15233785822021118
+    }
+  ]
+}

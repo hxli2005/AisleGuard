@@ -1,0 +1,222 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": 4,
+  "calls": [
+    "400d2cae3c273a51e2f4fc02cba6d4926fd9909d6dcaaae29ce1859f7183e206",
+    "04b9b3e3aecd2f9d3ddaea11b228baa73e6b563863ae6e08c0d246b74a5e6219",
+    "57e6dc033e7e4da3700a13486a50949f36137fb310b357c6722d58bde6322940",
+    "ca523fc4aa7794efe102b12c48bd870480b9c750ffb55d0bc8cad6508800ad3f"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          3,
+          4,
+          0
+        ],
+        "samples": 8,
+        "evidence": [
+          "P"
+        ],
+        "reason": "比较最近慢车、次快车和同节点慢车与默认车的全局按时率，评估保留高速车的收益。"
+      },
+      "result": {
+        "scores": [
+          0.7480931958706671,
+          0.7479282915164571,
+          0.7393347269053968
+        ],
+        "default": 0.7424943999782886
+      }
+    },
+    {
+      "id": "E2",
+      "action": {
+        "action": "compare",
+        "slots": [
+          3
+        ],
+        "samples": 2,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "槽位3在首轮模拟中按时率提升最高，用剩余预算复核保留高速车的收益。"
+      },
+      "result": {
+        "scores": [
+          0.8146326776395022
+        ],
+        "default": 0.8153251905209311
+      }
+    },
+    {
+      "id": "E3",
+      "action": {
+        "action": "read",
+        "slots": [
+          3,
+          4,
+          11
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2"
+        ],
+        "reason": "槽位3复核收益转负，查看候选车和开放订单细节，判断保留高速车的价值及本单逾期风险。"
+      },
+      "result": {
+        "cars": [
+          {
+            "robot_id": 6,
+            "node": 5,
+            "distance_m": 4.242640687119285,
+            "est_travel_s": 8.48528137423857,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 5,
+            "slot": 3,
+            "speed_mps": 0.5,
+            "dx_m": -3.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 7,
+            "node": 4,
+            "distance_m": 9.0,
+            "est_travel_s": 4.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 8,
+            "slot": 4,
+            "speed_mps": 2.0,
+            "dx_m": 9.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 17,
+            "node": 3,
+            "distance_m": 6.0,
+            "est_travel_s": 3.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 1,
+            "slot": 11,
+            "speed_mps": 2.0,
+            "dx_m": 6.0,
+            "dy_m": 0.0
+          }
+        ],
+        "open_orders": [
+          {
+            "order_id": 35,
+            "arrival_s": 212.3251036948457,
+            "due_s": 272.32510369484567,
+            "tasks_total": 5,
+            "tasks_completed": 4
+          },
+          {
+            "order_id": 41,
+            "arrival_s": 246.2690602479107,
+            "due_s": 306.2690602479107,
+            "tasks_total": 6,
+            "tasks_completed": 3
+          },
+          {
+            "order_id": 42,
+            "arrival_s": 252.86699347076134,
+            "due_s": 312.8669934707614,
+            "tasks_total": 4,
+            "tasks_completed": 2
+          },
+          {
+            "order_id": 44,
+            "arrival_s": 263.90420904115535,
+            "due_s": 323.90420904115535,
+            "tasks_total": 3,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 45,
+            "arrival_s": 267.2499862641797,
+            "due_s": 327.2499862641797,
+            "tasks_total": 3,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 46,
+            "arrival_s": 269.1647290175069,
+            "due_s": 329.1647290175069,
+            "tasks_total": 1,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 47,
+            "arrival_s": 269.852592969996,
+            "due_s": 329.852592969996,
+            "tasks_total": 4,
+            "tasks_completed": 1
+          },
+          {
+            "order_id": 48,
+            "arrival_s": 278.4743974571362,
+            "due_s": 338.4743974571362,
+            "tasks_total": 3,
+            "tasks_completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          4
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "reason": "槽位4在8次模拟中提升约0.54个百分点，仅比默认车晚到1.5秒，兼顾全局收益与本单时效。"
+      }
+    }
+  ],
+  "branches": 36,
+  "batches": [
+    {
+      "slots": [
+        3,
+        4,
+        0
+      ],
+      "samples": 8,
+      "stream": 3009009385,
+      "scores": [
+        0.7480931958706671,
+        0.7479282915164571,
+        0.7393347269053968
+      ],
+      "default": 0.7424943999782886
+    },
+    {
+      "slots": [
+        3
+      ],
+      "samples": 2,
+      "stream": 281477985720041,
+      "scores": [
+        0.8146326776395022
+      ],
+      "default": 0.8153251905209311
+    }
+  ]
+}

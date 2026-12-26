@@ -1,0 +1,57 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "902ce7463fbd03d885bfc40018a746de81fdc8ed637d826790846be086d3debf",
+    "2fa3d88abcce3246c8979b374790ec8621f2e83cdb8945b9d726638b762ff6f1"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          2
+        ],
+        "samples": 8,
+        "evidence": [
+          "P"
+        ],
+        "reason": "当前订单已逾期，比较改派近处慢车与默认快车对后续订单按时完成率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.06944444444444443
+        ],
+        "default": 0.06944444444444443
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "8次配对模拟显示改派槽位2的按时率增益为零，默认车预计到达更快，保持默认。"
+      }
+    }
+  ],
+  "branches": 16,
+  "batches": [
+    {
+      "slots": [
+        2
+      ],
+      "samples": 8,
+      "stream": 3003026005,
+      "scores": [
+        0.06944444444444443
+      ],
+      "default": 0.06944444444444443
+    }
+  ]
+}

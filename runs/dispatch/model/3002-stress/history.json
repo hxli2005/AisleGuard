@@ -1,0 +1,65 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "5d8d8ef543e82ab885c5e2d408715366639abf40a6fa7dfc706526cf912ee14d",
+    "eed2a78f2ca3de4a8c671c9e4307703968e44c506cfee0e7bbb5b52dee783ba9"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          6,
+          0,
+          2
+        ],
+        "samples": 8,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单仅剩60秒且有9项任务，比较默认快车、最近慢车及两种不同位置慢车对整体按时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.5130123918418945,
+          0.5120735715987312,
+          0.5261061998415258
+        ],
+        "default": 0.543343430894762
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "默认槽位3预计4.5秒到达，且8次重采样的全局按时率均值54.33%高于所有已比较方案。"
+      }
+    }
+  ],
+  "branches": 32,
+  "batches": [
+    {
+      "slots": [
+        6,
+        0,
+        2
+      ],
+      "samples": 8,
+      "stream": 3002009608,
+      "scores": [
+        0.5130123918418945,
+        0.5120735715987312,
+        0.5261061998415258
+      ],
+      "default": 0.543343430894762
+    }
+  ]
+}

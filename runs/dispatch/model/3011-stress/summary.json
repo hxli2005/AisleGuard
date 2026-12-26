@@ -1,0 +1,61 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "6c153fd3451e7ab029128aa90f21e7430ee2d710db8915fd3d138ac717719324",
+    "5e4e71200f751564e88e823e98063d9afa5d8c998c197964125799b9d16f319b"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0,
+          1
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单仅剩约54秒且7项任务均未完成，比较两车派单与默认委托对整体按时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.20201781308728936,
+          0.24784243554081326
+        ],
+        "default": 0.24784243554081326
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "默认车预计到达更快，4次模拟中改派槽位0使整体按时率平均下降约4.58个百分点。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0,
+        1
+      ],
+      "samples": 4,
+      "stream": 3011010597,
+      "scores": [
+        0.20201781308728936,
+        0.24784243554081326
+      ],
+      "default": 0.24784243554081326
+    }
+  ]
+}

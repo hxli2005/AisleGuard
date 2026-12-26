@@ -1,0 +1,61 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": null,
+  "calls": [
+    "24200bcaa57817b069d05054e66b949bb357f7f6a2cba037f429d5e2675e344c",
+    "59ba72dde07fc69837663d2e8a28f1b2ddfce02a044a3211ca363ba8c212a227"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0,
+          1
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单59还剩约54秒，7项任务均未完成，比较两车派单对整单及后续订单按时完成率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.20201781308728936,
+          0.24784243554081326
+        ],
+        "default": 0.24784243554081326
+      }
+    },
+    {
+      "action": {
+        "action": "keep",
+        "slots": [],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "默认槽位1到达更快，4次重采样的平均得分也高于槽位0（0.248对0.202）。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0,
+        1
+      ],
+      "samples": 4,
+      "stream": 3011010597,
+      "scores": [
+        0.20201781308728936,
+        0.24784243554081326
+      ],
+      "default": 0.24784243554081326
+    }
+  ]
+}

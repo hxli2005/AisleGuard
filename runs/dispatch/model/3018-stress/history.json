@@ -1,0 +1,38 @@
+{
+  "mode": "history",
+  "status": "invalid",
+  "slot": null,
+  "calls": [
+    "5a154ac686bbb488d7529549de6c07f42e67e8b13829341846a5c89ab7b43737"
+  ],
+  "history": [
+    {
+      "action": {
+        "action": "read",
+        "slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "samples": 0,
+        "evidence": [
+          "P"
+        ],
+        "reason": "订单尚有7项任务未完成，先查看各车及开放订单细节，判断高速车是否需留给更紧迫的任务。"
+      },
+      "error": "arguments"
+    }
+  ],
+  "branches": 0,
+  "batches": []
+}

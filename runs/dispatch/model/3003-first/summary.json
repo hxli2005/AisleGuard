@@ -1,0 +1,242 @@
+{
+  "mode": "summary",
+  "status": "submitted",
+  "slot": 30,
+  "calls": [
+    "c4997ee971a5284a76967ddb8a2dc74e6ee9c74db80c2ad1fa64e7bd19596221",
+    "b0f2eb901e5117a5a1aeeefa874b89c01727d0c6c800409625df6be070243864",
+    "f58e83c061df1dd69da358278c0cfa0c8c1e996f2b89b75f0febc8ae7de38ed0"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "read",
+        "slots": [
+          23,
+          24,
+          28,
+          3,
+          5,
+          1,
+          9,
+          30
+        ],
+        "samples": 0,
+        "evidence": [
+          "P"
+        ],
+        "reason": "查看开放订单的剩余任务与候选车细节，判断三台同速最近车对其他紧急任务的影响。"
+      },
+      "result": {
+        "cars": [
+          {
+            "robot_id": 25,
+            "node": 0,
+            "distance_m": 3.0,
+            "est_travel_s": 1.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 23,
+            "speed_mps": 2.0,
+            "dx_m": -3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 27,
+            "node": 2,
+            "distance_m": 3.0,
+            "est_travel_s": 1.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 24,
+            "speed_mps": 2.0,
+            "dx_m": 3.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 31,
+            "node": 6,
+            "distance_m": 3.0,
+            "est_travel_s": 1.5,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 28,
+            "speed_mps": 2.0,
+            "dx_m": 0.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 5,
+            "node": 5,
+            "distance_m": 4.242640687119285,
+            "est_travel_s": 2.1213203435596424,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 3,
+            "speed_mps": 2.0,
+            "dx_m": -3.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 7,
+            "node": 7,
+            "distance_m": 4.242640687119285,
+            "est_travel_s": 2.1213203435596424,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 5,
+            "speed_mps": 2.0,
+            "dx_m": 3.0,
+            "dy_m": 3.0
+          },
+          {
+            "robot_id": 3,
+            "node": 3,
+            "distance_m": 6.0,
+            "est_travel_s": 3.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 1,
+            "speed_mps": 2.0,
+            "dx_m": 6.0,
+            "dy_m": 0.0
+          },
+          {
+            "robot_id": 11,
+            "node": 11,
+            "distance_m": 6.0,
+            "est_travel_s": 3.0,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 9,
+            "speed_mps": 2.0,
+            "dx_m": 0.0,
+            "dy_m": 6.0
+          },
+          {
+            "robot_id": 33,
+            "node": 8,
+            "distance_m": 6.708203932499369,
+            "est_travel_s": 3.3541019662496847,
+            "queue_len": 0,
+            "battery_soc": 1.0,
+            "tasks_completed": 0,
+            "slot": 30,
+            "speed_mps": 2.0,
+            "dx_m": 6.0,
+            "dy_m": 3.0
+          }
+        ],
+        "open_orders": [
+          {
+            "order_id": 0,
+            "arrival_s": 0.0,
+            "due_s": 60.0,
+            "tasks_total": 7,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 1,
+            "arrival_s": 9.840540646587323,
+            "due_s": 69.84054064658733,
+            "tasks_total": 2,
+            "tasks_completed": 0
+          },
+          {
+            "order_id": 2,
+            "arrival_s": 10.959436139269945,
+            "due_s": 70.95943613926994,
+            "tasks_total": 8,
+            "tasks_completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "E2",
+      "action": {
+        "action": "compare",
+        "slots": [
+          24,
+          28,
+          3,
+          5,
+          1,
+          9,
+          30,
+          0
+        ],
+        "samples": 4,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "三笔紧急订单均未完成，比较不同方向的候选车与默认派单对整体按时率的影响。"
+      },
+      "result": {
+        "scores": [
+          0.4965629269994476,
+          0.5365722632671786,
+          0.6013442306015059,
+          0.6098188068726924,
+          0.5364209868647029,
+          0.6031884928965878,
+          0.658252450625332,
+          0.5835521562496299
+        ],
+        "default": 0.593535419382877
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          30
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1",
+          "E2"
+        ],
+        "reason": "槽位30空闲且满电，4次同场景模拟的整体按时率较默认提高约6.47个百分点，候选中最高。"
+      }
+    }
+  ],
+  "branches": 36,
+  "batches": [
+    {
+      "slots": [
+        24,
+        28,
+        3,
+        5,
+        1,
+        9,
+        30,
+        0
+      ],
+      "samples": 4,
+      "stream": 3003009023,
+      "scores": [
+        0.4965629269994476,
+        0.5365722632671786,
+        0.6013442306015059,
+        0.6098188068726924,
+        0.5364209868647029,
+        0.6031884928965878,
+        0.658252450625332,
+        0.5835521562496299
+      ],
+      "default": 0.593535419382877
+    }
+  ]
+}

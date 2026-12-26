@@ -1,0 +1,63 @@
+{
+  "mode": "history",
+  "status": "submitted",
+  "slot": 0,
+  "calls": [
+    "75992d080e9109c8e73e43d75915de0521a3963c821bbf4f27702ed8366d7547",
+    "88a674e181468f9ba0171d955bbe47888826c82e7b8879d1ec041f7b4d6a7958"
+  ],
+  "history": [
+    {
+      "id": "E1",
+      "action": {
+        "action": "compare",
+        "slots": [
+          0,
+          1
+        ],
+        "samples": 4,
+        "evidence": [
+          "P"
+        ],
+        "reason": "比较两台车与默认委托对后续订单按时率的影响，评估保留高速车是否更有利。"
+      },
+      "result": {
+        "scores": [
+          0.1907935198727497,
+          0.17116589339328758
+        ],
+        "default": 0.17116589339328758
+      }
+    },
+    {
+      "action": {
+        "action": "override",
+        "slots": [
+          0
+        ],
+        "samples": 0,
+        "evidence": [
+          "P",
+          "E1"
+        ],
+        "reason": "槽位0预计多用3秒到达，但4次重采样的平均按时率比默认方案高约1.96个百分点。"
+      }
+    }
+  ],
+  "branches": 12,
+  "batches": [
+    {
+      "slots": [
+        0,
+        1
+      ],
+      "samples": 4,
+      "stream": 3015010792,
+      "scores": [
+        0.1907935198727497,
+        0.17116589339328758
+      ],
+      "default": 0.17116589339328758
+    }
+  ]
+}
